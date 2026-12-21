@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import API_BASE_URL, { authFetch } from '@/config/api';
-import { Plus, Trash2, X, Check, Loader2 } from 'lucide-react';
+import { Plus, Trash2, X, Loader2, UtensilsCrossed, AlertTriangle } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'hot-cold', name: 'Hot & Cold Beverages' },
@@ -27,7 +27,6 @@ const StockMenuTab = () => {
   const [search, setSearch] = useState('');
   const [saveMsg, setSaveMsg] = useState({});
 
-  // Add Item Modal state
   const [showAddModal, setShowAddModal] = useState(false);
   const [newItem, setNewItem] = useState({
     name: '',
@@ -58,7 +57,9 @@ const StockMenuTab = () => {
       });
   };
 
-  useEffect(() => { fetchMenu(); }, []);
+  useEffect(() => {
+    fetchMenu();
+  }, []);
 
   const handleEdit = (itemId, field, value) => {
     setEdits((prev) => ({ ...prev, [itemId]: { ...prev[itemId], [field]: value } }));
@@ -74,16 +75,26 @@ const StockMenuTab = () => {
         body: JSON.stringify(changes),
       });
       if (res.ok) {
-        setEdits((prev) => { const e = { ...prev }; delete e[item.itemId]; return e; });
-        setSaveMsg((prev) => ({ ...prev, [item.itemId]: '✓ Saved' }));
-        setTimeout(() => setSaveMsg((prev) => { const m = { ...prev }; delete m[item.itemId]; return m; }), 2000);
+        setEdits((prev) => {
+          const e = { ...prev };
+          delete e[item.itemId];
+          return e;
+        });
+        setSaveMsg((prev) => ({ ...prev, [item.itemId]: 'Saved' }));
+        setTimeout(() => {
+          setSaveMsg((prev) => {
+            const m = { ...prev };
+            delete m[item.itemId];
+            return m;
+          });
+        }, 2000);
         fetchMenu();
       } else {
         const err = await res.json();
-        setSaveMsg((prev) => ({ ...prev, [item.itemId]: `⚠ ${err.message}` }));
+        setSaveMsg((prev) => ({ ...prev, [item.itemId]: `Error: ${err.message}` }));
       }
     } catch (err) {
-      setSaveMsg((prev) => ({ ...prev, [item.itemId]: '⚠ Error' }));
+      setSaveMsg((prev) => ({ ...prev, [item.itemId]: 'Error' }));
     } finally {
       setSaving((prev) => ({ ...prev, [item.itemId]: false }));
     }
@@ -149,134 +160,82 @@ const StockMenuTab = () => {
   );
 
   if (loading) return <div className="admin-loading">Loading menu…</div>;
-  if (error) return (
-    <div className="admin-empty">
-      <p>⚠️ Could not load menu items: {error}</p>
-      <p style={{ marginTop: 8, fontSize: '.8rem' }}>Make sure the database has been seeded.</p>
-    </div>
-  );
+  if (error) {
+    return (
+      <div className="admin-empty">
+        <AlertTriangle className="h-6 w-6 text-status-danger" />
+        <p>Could not load menu items: {error}</p>
+        <p className="admin-cell-muted">Make sure the database has been seeded.</p>
+      </div>
+    );
+  }
 
   return (
     <div>
       {/* Top action bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-        <h1 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--admin-text)', margin: 0 }}>
-          Stock &amp; Menu Management
-          <span style={{ color: 'var(--admin-muted)', fontWeight: 400, marginLeft: 8 }}>({filtered.length} items)</span>
+      <div className="admin-toolbar">
+        <h1 className="admin-page-title">
+          Stock &amp; menu
+          <span className="admin-count-note">({filtered.length} items)</span>
         </h1>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="admin-toolbar-controls">
           <input
             type="text"
             placeholder="Search items or category…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{
-              padding: '6px 12px',
-              border: '1px solid var(--admin-border)',
-              borderRadius: 6,
-              fontSize: '.82rem',
-              background: 'var(--admin-bg)',
-              color: 'var(--admin-text)',
-              width: 200,
-            }}
+            className="admin-search-input"
           />
 
           <button
+            type="button"
             onClick={() => setShowAddModal(true)}
             className="btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px' }}
           >
-            <Plus className="w-4 h-4" /> Add New Item
+            <Plus className="w-4 h-4" />
+            Add item
           </button>
         </div>
       </div>
 
       {/* Add New Item Modal */}
       {showAddModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: 16,
-        }}>
-          <div style={{
-            background: '#ffffff',
-            borderRadius: 12,
-            width: '100%',
-            maxWidth: 480,
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
-            overflow: 'hidden',
-            border: '1px solid var(--admin-border)',
-          }}>
-            <div style={{
-              padding: '16px 20px',
-              borderBottom: '1px solid var(--admin-border)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              background: '#faf9f7',
-            }}>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--admin-text)' }}>
-                ➕ Add New Menu Item
-              </h3>
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-item-title">
+          <div className="admin-modal">
+            <div className="admin-modal-header">
+              <h3 id="add-item-title">Add menu item</h3>
               <button
+                type="button"
+                aria-label="Close modal"
                 onClick={() => setShowAddModal(false)}
-                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--admin-muted)' }}
+                className="btn-icon-danger"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateItem} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {addError && (
-                <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#991b1b', borderRadius: 6, fontSize: '.8rem' }}>
-                  {addError}
-                </div>
-              )}
+            <form onSubmit={handleCreateItem} className="admin-modal-body">
+              {addError && <div className="admin-error-banner">{addError}</div>}
 
-              <div>
-                <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                  ITEM NAME *
-                </label>
+              <div className="admin-field">
+                <label htmlFor="new-item-name">Item name *</label>
                 <input
+                  id="new-item-name"
                   type="text"
                   required
                   placeholder="e.g. Hazelnut Frappe"
                   value={newItem.name}
                   onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    border: '1px solid var(--admin-border)',
-                    borderRadius: 6,
-                    fontSize: '.85rem',
-                  }}
                 />
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                  CATEGORY *
-                </label>
+              <div className="admin-field">
+                <label htmlFor="new-item-category">Category *</label>
                 <select
+                  id="new-item-category"
                   value={newItem.categoryId}
                   onChange={(e) => setNewItem({ ...newItem, categoryId: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    border: '1px solid var(--admin-border)',
-                    borderRadius: 6,
-                    fontSize: '.85rem',
-                    background: '#fff',
-                  }}
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -286,12 +245,11 @@ const StockMenuTab = () => {
                 </select>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                    PRICE (₹) *
-                  </label>
+              <div className="admin-field-grid">
+                <div className="admin-field">
+                  <label htmlFor="new-item-price">Price (₹) *</label>
                   <input
+                    id="new-item-price"
                     type="number"
                     required
                     min={0}
@@ -299,97 +257,54 @@ const StockMenuTab = () => {
                     placeholder="120"
                     value={newItem.price}
                     onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid var(--admin-border)',
-                      borderRadius: 6,
-                      fontSize: '.85rem',
-                    }}
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                    STOCK
-                  </label>
+                <div className="admin-field">
+                  <label htmlFor="new-item-stock">Stock</label>
                   <input
+                    id="new-item-stock"
                     type="number"
                     min={0}
                     placeholder="50"
                     value={newItem.stock}
                     onChange={(e) => setNewItem({ ...newItem, stock: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid var(--admin-border)',
-                      borderRadius: 6,
-                      fontSize: '.85rem',
-                    }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                    SIZE (OPTIONAL)
-                  </label>
+              <div className="admin-field-grid">
+                <div className="admin-field">
+                  <label htmlFor="new-item-size">Size (optional)</label>
                   <input
+                    id="new-item-size"
                     type="text"
                     placeholder="e.g. 1/2 Kg, Large"
                     value={newItem.size}
                     onChange={(e) => setNewItem({ ...newItem, size: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid var(--admin-border)',
-                      borderRadius: 6,
-                      fontSize: '.85rem',
-                    }}
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 600, color: 'var(--admin-muted)', marginBottom: 4 }}>
-                    OPTIONS / FLAVORS
-                  </label>
+                <div className="admin-field">
+                  <label htmlFor="new-item-options">Options / flavours</label>
                   <input
+                    id="new-item-options"
                     type="text"
                     placeholder="Comma-separated e.g. Vanilla, Chocolate"
                     value={newItem.options}
                     onChange={(e) => setNewItem({ ...newItem, options: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      border: '1px solid var(--admin-border)',
-                      borderRadius: 6,
-                      fontSize: '.85rem',
-                    }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
+              <div className="admin-modal-footer">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  style={{
-                    padding: '8px 16px',
-                    border: '1px solid var(--admin-border)',
-                    borderRadius: 6,
-                    background: 'transparent',
-                    cursor: 'pointer',
-                    fontSize: '.85rem',
-                  }}
+                  className="btn-ghost"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={addingItem}
-                  className="btn-primary"
-                  style={{ padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 6 }}
-                >
-                  {addingItem ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Item'}
+                <button type="submit" disabled={addingItem} className="btn-primary">
+                  {addingItem ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save item'}
                 </button>
               </div>
             </form>
@@ -399,17 +314,19 @@ const StockMenuTab = () => {
 
       {/* Menu Table */}
       {items.length === 0 ? (
-        <div className="admin-empty" style={{ padding: '48px 24px' }}>
-          <p style={{ fontSize: '2rem', marginBottom: 12 }}>🍽️</p>
-          <p style={{ fontWeight: 600, marginBottom: 6 }}>No menu items found in the database.</p>
+        <div className="section-card">
+          <div className="admin-empty">
+            <UtensilsCrossed className="h-7 w-7 text-rule-strong" strokeWidth={1.5} />
+            <p>No menu items found in the database.</p>
+          </div>
         </div>
       ) : (
-        <div className="section-card" style={{ padding: 0, overflowX: 'auto' }}>
+        <div className="section-card section-card--flush">
           <table className="admin-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Item Name</th>
+                <th>Item name</th>
                 <th>Category</th>
                 <th>Price (₹)</th>
                 <th>Stock</th>
@@ -418,33 +335,31 @@ const StockMenuTab = () => {
             </thead>
             <tbody>
               {filtered.length === 0 ? (
-                <tr><td colSpan={6} className="admin-empty">No items match your search.</td></tr>
+                <tr>
+                  <td colSpan={6} className="admin-empty">
+                    No items match your search.
+                  </td>
+                </tr>
               ) : (
                 filtered.map((item) => {
                   const edit = edits[item.itemId] || {};
                   const isDirty = !!edits[item.itemId];
                   return (
                     <tr key={item.itemId}>
-                      <td style={{ color: 'var(--admin-muted)', fontSize: '.75rem' }}>{item.itemId}</td>
-                      <td style={{ fontWeight: 500 }}>
-                        {item.name}
-                        {item.size && <span style={{ fontSize: '.72rem', color: 'var(--admin-muted)', marginLeft: 6 }}>({item.size})</span>}
+                      <td className="admin-cell-mono">{item.itemId}</td>
+                      <td>
+                        <strong>{item.name}</strong>
+                        {item.size && (
+                          <span className="admin-cell-muted"> ({item.size})</span>
+                        )}
                       </td>
                       <td>
-                        <span style={{
-                          background: 'var(--admin-accent-light)',
-                          color: 'var(--admin-accent)',
-                          borderRadius: 999,
-                          padding: '2px 8px',
-                          fontSize: '.72rem',
-                          fontWeight: 600,
-                        }}>
-                          {item.categoryId || '—'}
-                        </span>
+                        <span className="badge-category">{item.categoryId || '—'}</span>
                       </td>
                       <td>
                         <input
                           type="number"
+                          aria-label={`Price for ${item.name}`}
                           value={edit.price !== undefined ? edit.price : item.price}
                           min={0}
                           step={0.5}
@@ -454,39 +369,41 @@ const StockMenuTab = () => {
                       <td>
                         <input
                           type="number"
+                          aria-label={`Stock for ${item.name}`}
                           value={edit.stock !== undefined ? edit.stock : item.stock}
                           min={0}
                           onChange={(e) => handleEdit(item.itemId, 'stock', e.target.value)}
                         />
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div className="admin-actions-row">
                           <button
+                            type="button"
                             className="btn-primary"
                             disabled={!isDirty || saving[item.itemId]}
                             onClick={() => handleSave(item)}
-                            style={{ opacity: isDirty ? 1 : 0.35 }}
                           >
                             {saving[item.itemId] ? 'Saving…' : 'Save'}
                           </button>
 
                           <button
+                            type="button"
                             onClick={() => handleDeleteItem(item.itemId, item.name)}
-                            title="Delete Item"
-                            style={{
-                              background: 'transparent',
-                              border: 'none',
-                              color: '#dc2626',
-                              cursor: 'pointer',
-                              padding: '4px',
-                              borderRadius: 4,
-                            }}
+                            title="Delete item"
+                            aria-label={`Delete ${item.name}`}
+                            className="btn-icon-danger"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
 
                           {saveMsg[item.itemId] && (
-                            <span style={{ fontSize: '.75rem', color: saveMsg[item.itemId].startsWith('✓') ? '#059669' : '#dc2626' }}>
+                            <span
+                              className={
+                                saveMsg[item.itemId] === 'Saved'
+                                  ? 'status-msg-ok'
+                                  : 'status-msg-err'
+                              }
+                            >
                               {saveMsg[item.itemId]}
                             </span>
                           )}

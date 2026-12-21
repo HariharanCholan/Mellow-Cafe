@@ -1,0 +1,54 @@
+/* Hallmark · v2.0.0 · custom · editorial · base stylesheet · redesign: full */
+/* Hallmark · critique: sets overflow-x clip, balanced display heads, instant focus-visible, active press feedback, themed scrollbar, and reduced motion */
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  scrollbar-color: var(--color-rule-strong) var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+  font-synthesis: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+:where(a, button):active {
+  transform: translateY(1px);
+}
+
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

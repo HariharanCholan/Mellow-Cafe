@@ -1,0 +1,55 @@
+/* Hallmark · v2.0.0 · custom · editorial · Classic Café Print (by request) · paper: #faf7f2 · ink: #1e1915 · accent: #8c3b1c · display: Prata · body: Manrope · redesign: full */
+/* Hallmark · critique: replaced raw stone/amber template, unloaded Poppins, placeholder boxes, mismatched confirmation colors, and emoji admin portal with one hairline-ruled warm print system */
+/* Hallmark · waive 65 · user-approved Approach A in plan.md · warm ivory, espresso, terracotta, and Prata requested for Classic Café Print */
+
+:root {
+  /* Paper & Surfaces */
+  --color-paper: #faf7f2;
+  --color-paper-2: #f3ede3;
+  --color-surface: #fffdf9;
+  --color-surface-subtle: #fdfaf4;
+  --color-scrim: rgba(30, 25, 21, 0.45);
+
+  /* Ink */
+  --color-ink: #1e1915;
+  --color-ink-2: #4a4037;
+  --color-muted: #75685b;
+
+  /* Hairlines */
+  --color-rule: #e4ddd2;
+  --color-rule-strong: #cfc4b4;
+
+  /* Brand Accent (Roasted Terracotta / Espresso) */
+  --color-accent: #8c3b1c;
+  --color-accent-hover: #6e2d14;
+  --color-accent-soft: #f6eae4;
+  --color-accent-ink: #fffdf9;
+  --color-focus: #8c3b1c;
+
+  /* Semantic States */
+  --color-success: #246642;
+  --color-success-soft: #edf5f0;
+  --color-warning: #8f5614;
+  --color-warning-soft: #fbf2e4;
+  --color-danger: #9f2d24;
+  --color-danger-soft: #faeae8;
+
+  /* Typography */
+  --font-display: "Prata", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --dur-short: 160ms;
+  --dur-med: 260ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-max: 1180px;
+}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Clock, CheckCircle2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import API_BASE_URL, { authFetch } from '@/config/api';
 
 const VALID_ROLES = ['worker', 'staff', 'admin', 'super_admin'];
@@ -22,7 +23,6 @@ const AccessRequestsTab = () => {
       .then((data) => {
         const reqs = data.requests || [];
         setRequests(reqs);
-        // Initialize role maps
         const hMap = {};
         reqs.forEach((r) => {
           if (r.assignedRole) hMap[r._id] = r.assignedRole;
@@ -37,7 +37,9 @@ const AccessRequestsTab = () => {
       });
   };
 
-  useEffect(() => { fetchRequests(); }, []);
+  useEffect(() => {
+    fetchRequests();
+  }, []);
 
   const handleAction = async (id, action, customBody = null) => {
     setWorking((prev) => ({ ...prev, [id]: true }));
@@ -54,13 +56,13 @@ const AccessRequestsTab = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        setActionMsg((prev) => ({ ...prev, [id]: `✓ ${data.message}` }));
+        setActionMsg((prev) => ({ ...prev, [id]: { ok: true, text: data.message } }));
         fetchRequests();
       } else {
-        setActionMsg((prev) => ({ ...prev, [id]: `⚠ ${data.message}` }));
+        setActionMsg((prev) => ({ ...prev, [id]: { ok: false, text: data.message } }));
       }
     } catch (err) {
-      setActionMsg((prev) => ({ ...prev, [id]: '⚠ Network error' }));
+      setActionMsg((prev) => ({ ...prev, [id]: { ok: false, text: 'Network error' } }));
     } finally {
       setWorking((prev) => ({ ...prev, [id]: false }));
     }
@@ -84,23 +86,25 @@ const AccessRequestsTab = () => {
   };
 
   if (loading) return <div className="admin-loading">Loading requests…</div>;
-  if (error)   return <div className="admin-empty">⚠️ {error}</div>;
+  if (error) {
+    return (
+      <div className="admin-empty">
+        <AlertTriangle className="h-6 w-6 text-status-danger" />
+        <span>{error}</span>
+      </div>
+    );
+  }
 
   const pending = requests.filter((r) => r.status === 'pending');
-  const others  = requests.filter((r) => r.status !== 'pending');
+  const others = requests.filter((r) => r.status !== 'pending');
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--admin-text)', margin: 0 }}>
-          Access Requests &amp; Role Management
+      <div className="admin-toolbar">
+        <h1 className="admin-page-title">
+          Access requests &amp; roles
           {pending.length > 0 && (
-            <span style={{
-              background: '#92400e', color: '#fff', borderRadius: 999,
-              fontSize: '.7rem', padding: '2px 8px', marginLeft: 8, fontWeight: 600,
-            }}>
-              {pending.length} pending
-            </span>
+            <span className="admin-role-pill">{pending.length} pending</span>
           )}
         </h1>
       </div>
@@ -108,182 +112,202 @@ const AccessRequestsTab = () => {
       {/* Pending requests */}
       {pending.length === 0 ? (
         <div className="section-card">
-          <div className="admin-empty" style={{ padding: '24px 0' }}>
-            <p style={{ fontSize: '1.4rem', marginBottom: 6 }}>✅</p>
-            <p style={{ fontWeight: 600 }}>No pending requests.</p>
+          <div className="admin-empty">
+            <CheckCircle2 className="h-6 w-6 text-status-success" strokeWidth={1.75} />
+            <p>No pending access requests.</p>
           </div>
         </div>
       ) : (
-        <div className="section-card">
-          <h2>⏳ Pending Requests</h2>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Reason</th>
-                <th>Requested</th>
-                <th>Assign Role</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pending.map((req) => (
-                <tr key={req._id}>
-                  <td style={{ fontWeight: 500 }}>{req.name}</td>
-                  <td style={{ fontSize: '.78rem', color: 'var(--admin-muted)' }}>{req.email}</td>
-                  <td style={{ fontSize: '.78rem', color: 'var(--admin-muted)', maxWidth: 180 }}>{req.reason || '—'}</td>
-                  <td style={{ fontSize: '.75rem', color: 'var(--admin-muted)', whiteSpace: 'nowrap' }}>{fmt(req.createdAt)}</td>
-                  <td>
-                    <select
-                      value={roleMap[req._id] || 'staff'}
-                      onChange={(e) => setRoleMap((prev) => ({ ...prev, [req._id]: e.target.value }))}
-                      style={{
-                        padding: '4px 8px',
-                        border: '1px solid var(--admin-border)',
-                        borderRadius: 5,
-                        fontSize: '.8rem',
-                        background: 'var(--admin-bg)',
-                        color: 'var(--admin-text)',
-                      }}
-                    >
-                      {VALID_ROLES.map((r) => (
-                        <option key={r} value={r}>{r}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <button
-                        className="btn-primary"
-                        disabled={working[req._id]}
-                        onClick={() => handleAction(req._id, 'approve')}
-                      >
-                        {working[req._id] ? '…' : 'Approve'}
-                      </button>
-                      <button
-                        className="btn-danger"
-                        disabled={working[req._id]}
-                        onClick={() => handleAction(req._id, 'reject')}
-                      >
-                        Reject
-                      </button>
-                      {actionMsg[req._id] && (
-                        <span style={{ fontSize: '.75rem', color: actionMsg[req._id].startsWith('✓') ? '#059669' : '#dc2626' }}>
-                          {actionMsg[req._id]}
-                        </span>
-                      )}
-                    </div>
-                  </td>
+        <section className="section-card">
+          <h2>
+            <Clock className="h-4 w-4" strokeWidth={1.75} />
+            Pending requests
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Reason</th>
+                  <th>Requested</th>
+                  <th>Assign role</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {pending.map((req) => (
+                  <tr key={req._id}>
+                    <td><strong>{req.name}</strong></td>
+                    <td className="admin-cell-muted">{req.email}</td>
+                    <td className="admin-cell-muted">{req.reason || '—'}</td>
+                    <td className="admin-cell-muted">{fmt(req.createdAt)}</td>
+                    <td>
+                      <select
+                        aria-label={`Assign role for ${req.name}`}
+                        value={roleMap[req._id] || 'staff'}
+                        onChange={(e) =>
+                          setRoleMap((prev) => ({ ...prev, [req._id]: e.target.value }))
+                        }
+                        className="admin-select"
+                      >
+                        {VALID_ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <div className="admin-actions-row">
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          disabled={working[req._id]}
+                          onClick={() => handleAction(req._id, 'approve')}
+                        >
+                          {working[req._id] ? '…' : 'Approve'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-danger"
+                          disabled={working[req._id]}
+                          onClick={() => handleAction(req._id, 'reject')}
+                        >
+                          Reject
+                        </button>
+                        {actionMsg[req._id] && (
+                          <span
+                            className={
+                              actionMsg[req._id].ok ? 'status-msg-ok' : 'status-msg-err'
+                            }
+                          >
+                            {actionMsg[req._id].text}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {/* History & Active Admins/Staff */}
-      <div className="section-card">
-        <h2>📋 User Access Control &amp; Request History</h2>
+      <section className="section-card">
+        <h2>
+          <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+          Staff access control &amp; history
+        </h2>
         {others.length === 0 ? (
-          <div className="admin-empty">No past requests or active users.</div>
+          <div className="admin-empty">No past requests or active staff records.</div>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Current Role</th>
-                <th>Setup Status</th>
-                <th>Change Role / Revoke</th>
-              </tr>
-            </thead>
-            <tbody>
-              {others.map((req) => {
-                const isApproved = req.status === 'approved';
-                return (
-                  <tr key={req._id}>
-                    <td style={{ fontWeight: 500 }}>{req.name}</td>
-                    <td style={{ fontSize: '.78rem', color: 'var(--admin-muted)' }}>{req.email}</td>
-                    <td>
-                      <span className={`badge badge-${req.status}`}>
-                        {req.status}
-                      </span>
-                    </td>
-                    <td>
-                      {isApproved ? (
-                        <select
-                          value={historyRoleMap[req._id] || req.assignedRole || 'staff'}
-                          onChange={(e) => setHistoryRoleMap((prev) => ({ ...prev, [req._id]: e.target.value }))}
-                          style={{
-                            padding: '3px 6px',
-                            border: '1px solid var(--admin-border)',
-                            borderRadius: 4,
-                            fontSize: '.78rem',
-                            background: 'var(--admin-bg)',
-                            color: 'var(--admin-text)',
-                          }}
-                        >
-                          {VALID_ROLES.map((r) => (
-                            <option key={r} value={r}>{r}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span style={{ fontSize: '.78rem', color: 'var(--admin-muted)' }}>{req.assignedRole || '—'}</span>
-                      )}
-                    </td>
-                    <td>
-                      {isApproved ? (
-                        req.isPasswordSet ? (
-                          <span style={{ color: '#059669', fontSize: '.75rem', fontWeight: 600 }}>
-                            ✓ Active (Password Set)
-                          </span>
+          <div className="overflow-x-auto">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Current role</th>
+                  <th>Setup status</th>
+                  <th>Manage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {others.map((req) => {
+                  const isApproved = req.status === 'approved';
+                  return (
+                    <tr key={req._id}>
+                      <td><strong>{req.name}</strong></td>
+                      <td className="admin-cell-muted">{req.email}</td>
+                      <td>
+                        <span className={`badge badge-${req.status}`}>{req.status}</span>
+                      </td>
+                      <td>
+                        {isApproved ? (
+                          <select
+                            aria-label={`Role for ${req.name}`}
+                            value={historyRoleMap[req._id] || req.assignedRole || 'staff'}
+                            onChange={(e) =>
+                              setHistoryRoleMap((prev) => ({
+                                ...prev,
+                                [req._id]: e.target.value,
+                              }))
+                            }
+                            className="admin-select"
+                          >
+                            {VALID_ROLES.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                          </select>
                         ) : (
-                          <span style={{ color: '#d97706', fontSize: '.75rem' }}>
-                            ⏳ Invite Sent (Pending Setup)
+                          <span className="admin-cell-muted">
+                            {req.assignedRole || '—'}
                           </span>
-                        )
-                      ) : (
-                        <span style={{ color: 'var(--admin-muted)', fontSize: '.75rem' }}>—</span>
-                      )}
-                    </td>
-                    <td>
-                      {isApproved ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <button
-                            className="btn-primary"
-                            style={{ fontSize: '.75rem', padding: '4px 8px' }}
-                            disabled={working[req._id] || historyRoleMap[req._id] === req.assignedRole}
-                            onClick={() => handleChangeRole(req._id)}
-                          >
-                            Update Role
-                          </button>
-                          <button
-                            className="btn-danger"
-                            style={{ fontSize: '.75rem', padding: '4px 8px' }}
-                            disabled={working[req._id]}
-                            onClick={() => handleRevoke(req._id, req.email)}
-                          >
-                            Revoke &amp; Delete User
-                          </button>
-                          {actionMsg[req._id] && (
-                            <span style={{ fontSize: '.72rem', color: actionMsg[req._id].startsWith('✓') ? '#059669' : '#dc2626' }}>
-                              {actionMsg[req._id]}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span style={{ color: 'var(--admin-muted)', fontSize: '.75rem' }}>{fmt(req.updatedAt || req.createdAt)}</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        )}
+                      </td>
+                      <td>
+                        {isApproved ? (
+                          req.isPasswordSet ? (
+                            <span className="status-msg-ok">Active (password set)</span>
+                          ) : (
+                            <span className="badge badge-pending">Invite sent</span>
+                          )
+                        ) : (
+                          <span className="admin-cell-muted">—</span>
+                        )}
+                      </td>
+                      <td>
+                        {isApproved ? (
+                          <div className="admin-actions-row">
+                            <button
+                              type="button"
+                              className="btn-primary"
+                              disabled={
+                                working[req._id] ||
+                                historyRoleMap[req._id] === req.assignedRole
+                              }
+                              onClick={() => handleChangeRole(req._id)}
+                            >
+                              Update role
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              disabled={working[req._id]}
+                              onClick={() => handleRevoke(req._id, req.email)}
+                            >
+                              Revoke
+                            </button>
+                            {actionMsg[req._id] && (
+                              <span
+                                className={
+                                  actionMsg[req._id].ok ? 'status-msg-ok' : 'status-msg-err'
+                                }
+                              >
+                                {actionMsg[req._id].text}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="admin-cell-muted">
+                            {fmt(req.updatedAt || req.createdAt)}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

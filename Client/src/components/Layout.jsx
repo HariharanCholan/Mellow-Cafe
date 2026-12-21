@@ -1,8 +1,7 @@
 import React from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Coffee, User, LogOut } from 'lucide-react';
+import { ShoppingBag, Coffee, User, LogOut } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
-import { motion } from 'framer-motion';
 
 const Layout = () => {
   const { cartCount } = useCart();
@@ -16,65 +15,56 @@ const Layout = () => {
 
   const handleLogout = (e) => {
     e.preventDefault();
-    // Clear credentials
     localStorage.removeItem("userEmail");
     localStorage.removeItem("user");
-    // Remove splash screen flag to force showing splash page on logout
     sessionStorage.removeItem("splashShown");
-    
-    // Redirect to root, which will prompt the Splash screen
     navigate('/splash');
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900 flex flex-col font-sans">
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
-        <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-
-            {/* LOGO */}
+    <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
+      <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-rule">
+        <nav className="max-w-[1180px] mx-auto px-5 sm:px-8">
+          <div className="flex items-center justify-between h-[72px]">
             <Link
               to="/"
-              className="flex items-center space-x-2 text-xl font-bold text-stone-900 tracking-tight font-serif"
+              className="flex items-center gap-2.5 text-ink hover:text-cafe transition-colors duration-150"
             >
-              <Coffee className="h-6 w-6 text-amber-800" />
-              <span>Mellow Café</span>
+              <Coffee className="h-5 w-5 text-cafe shrink-0" strokeWidth={1.75} />
+              <span className="font-display text-xl tracking-[-0.01em]">Mellow Café</span>
             </Link>
 
-            {/* RIGHT SIDE ICONS */}
-            <div className="flex items-center space-x-4">
-
-              {/* CART */}
+            <div className="flex items-center gap-2 sm:gap-4">
               <Link
                 to="/cart"
-                className="relative p-2 rounded-full hover:bg-stone-100 text-stone-700 hover:text-amber-800 transition-colors"
+                aria-label={`Cart with ${cartCount} items`}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-rule bg-surface hover:border-cafe text-sm font-medium text-ink transition-colors duration-150"
               >
-                <ShoppingCart className="h-5 w-5" />
+                <ShoppingBag className="h-4 w-4 text-cafe" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Cart</span>
                 {cartCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-0.5 -right-0.5 bg-amber-800 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center"
-                  >
+                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-cafe text-cafe-ink text-xs font-semibold tabular-nums">
                     {cartCount}
-                  </motion.span>
+                  </span>
                 )}
               </Link>
 
-              {/* PROFILE ICON */}
-              <Link to="/profile">
-                <div className="h-8 w-8 rounded-full overflow-hidden border border-stone-200 hover:bg-stone-100 transition-colors flex items-center justify-center">
-                  <User className="h-4.5 w-4.5 text-stone-500" />
-                </div>
+              <Link
+                to="/profile"
+                aria-label="Profile"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium text-ink-2 hover:text-cafe hover:bg-paper-2 transition-colors duration-150"
+              >
+                <User className="h-4 w-4" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Account</span>
               </Link>
 
-              {/* LOGOUT BUTTON */}
               <button
+                type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-amber-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-ink-muted hover:text-cafe hover:bg-paper-2 transition-colors duration-150 cursor-pointer"
               >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Logout</span>
+                <LogOut className="h-4 w-4" strokeWidth={1.75} />
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </div>
           </div>
@@ -85,14 +75,14 @@ const Layout = () => {
         <Outlet />
       </main>
 
-      <footer className="bg-stone-900 text-stone-400 py-8 border-t border-stone-800">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-sm text-stone-300">
-            &copy; {new Date().getFullYear()} Mellow Café. All Rights Reserved.
-          </p>
-          <p className="text-xs mt-2 text-stone-500 tracking-wider">
-            DELICIOUSLY YOURS, SINCE 2025.
-          </p>
+      <footer className="bg-paper-2 border-t border-rule py-10 mt-16">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-ink-muted">
+          <div className="flex items-center gap-2 text-ink">
+            <Coffee className="h-4 w-4 text-cafe" strokeWidth={1.75} />
+            <span className="font-display text-base">Mellow Café</span>
+          </div>
+          <p>Freshly brewed beverages and bakes, made to order since 2025.</p>
+          <p className="tabular-nums">&copy; {new Date().getFullYear()} Mellow Café</p>
         </div>
       </footer>
     </div>

@@ -4,17 +4,16 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import API_BASE_URL from '@/config/api';
 
 const OrderConfirmationPage = () => {
   const { clearCart, cartItems, totalAmount } = useCart();
-  const submittedRef = useRef(false); // ⬅️ prevents multiple submissions
+  const submittedRef = useRef(false);
 
   useEffect(() => {
     const submitOrder = async () => {
-      if (submittedRef.current) return; // ⬅️ Already submitted? Skip it.
+      if (submittedRef.current) return;
       submittedRef.current = true;
 
       try {
@@ -34,12 +33,12 @@ const OrderConfirmationPage = () => {
 
         const data = await res.json();
         if (res.ok) {
-          console.log('✅ Order saved to DB:', data);
+          console.log('Order saved to DB:', data);
         } else {
-          console.error('❌ Order error:', data.message);
+          console.error('Order error:', data.message);
         }
       } catch (err) {
-        console.error('❌ Order submit error:', err.message);
+        console.error('Order submit error:', err.message);
       } finally {
         clearCart();
       }
@@ -51,40 +50,46 @@ const OrderConfirmationPage = () => {
   return (
     <>
       <Helmet>
-        <title>Order Confirmed! - Mellow Café</title>
+        <title>Order Confirmed - Mellow Café</title>
         <meta name="description" content="Your order has been successfully placed." />
       </Helmet>
-      <div className="min-h-[70vh] flex items-center justify-center bg-yellow-50 p-4">
+
+      <div className="min-h-[70vh] flex items-center justify-center bg-paper px-5 py-12">
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, type: 'spring' }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-md bg-surface border border-rule p-8 sm:p-10 text-center"
         >
-          <Card className="w-full max-w-md mx-auto text-center shadow-lg">
-            <CardHeader>
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              >
-                <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
-              </motion.div>
-              <CardTitle className="text-3xl font-bold text-red-500 mt-4">
-                Order Confirmed!
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Thank you for your purchase. Your delicious treats are being prepared!
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-500 mb-6">
-                You will receive a notification when your order is ready for pickup. Remember to collect it within the specified time.
-              </p>
-              <Button asChild className="bg-yellow-500 hover:bg-yellow-600 text-white">
-                <Link to="/">Back to Home</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="mx-auto h-14 w-14 rounded-full bg-status-success-soft flex items-center justify-center mb-5">
+            <CheckCircle2 className="h-7 w-7 text-status-success" strokeWidth={1.75} />
+          </div>
+
+          <h1 className="font-display text-3xl text-ink">Order confirmed</h1>
+
+          <p className="mt-3 text-sm text-ink-2 leading-relaxed">
+            Thank you for your order. Your items are being freshly prepared for pickup.
+          </p>
+
+          <p className="mt-3 pt-4 border-t border-rule text-xs text-ink-muted leading-relaxed">
+            Please collect your order at the counter during your selected pickup window.
+          </p>
+
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              asChild
+              className="w-full sm:w-auto rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold px-6 transition-colors duration-150"
+            >
+              <Link to="/">Back to menu</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="w-full sm:w-auto rounded-full border-rule-strong text-ink hover:bg-paper-2 font-medium px-6 transition-colors duration-150"
+            >
+              <Link to="/profile">View orders</Link>
+            </Button>
+          </div>
         </motion.div>
       </div>
     </>

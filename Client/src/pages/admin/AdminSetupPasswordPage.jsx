@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { CheckCircle2, ShieldCheck, Mail, Lock, ArrowRight, Loader2, KeyRound } from 'lucide-react';
+import { CheckCircle2, Mail, Lock, Loader2, Coffee, AlertTriangle } from 'lucide-react';
 import API_BASE_URL from '@/config/api';
 
 const AdminSetupPasswordPage = () => {
@@ -20,7 +19,6 @@ const AdminSetupPasswordPage = () => {
   const [tokenData, setTokenData] = useState(null);
   const [tokenError, setTokenError] = useState(null);
 
-  // Verification & Password state
   const [otp, setOtp] = useState('');
   const [otpToken, setOtpToken] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
@@ -32,7 +30,6 @@ const AdminSetupPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Validate setup token from URL
   useEffect(() => {
     if (!token) {
       setTokenError('No setup token provided. Please use the link sent to your email.');
@@ -58,7 +55,6 @@ const AdminSetupPasswordPage = () => {
     checkToken();
   }, [token]);
 
-  // Send OTP to user's approved email
   const handleSendOtp = async () => {
     if (!tokenData?.email) return;
     setSendingOtp(true);
@@ -73,8 +69,8 @@ const AdminSetupPasswordPage = () => {
       setOtpToken(data.token);
       setOtpSent(true);
       toast({
-        title: 'Verification Code Sent',
-        description: `We've sent a 6-digit code to ${tokenData.email}`,
+        title: 'Verification code sent',
+        description: `Sent a 6-digit code to ${tokenData.email}`,
       });
     } catch (err) {
       toast({
@@ -87,7 +83,6 @@ const AdminSetupPasswordPage = () => {
     }
   };
 
-  // Verify OTP
   const handleVerifyOtp = async () => {
     if (!otp || !otpToken) return;
     setVerifyingOtp(true);
@@ -101,12 +96,12 @@ const AdminSetupPasswordPage = () => {
       if (!res.ok) throw new Error(data.message || 'Invalid OTP');
       setOtpVerified(true);
       toast({
-        title: 'Email Verified ✅',
+        title: 'Email verified',
         description: 'You can now create your portal password.',
       });
     } catch (err) {
       toast({
-        title: 'Verification Failed',
+        title: 'Verification failed',
         description: err.message,
         variant: 'destructive',
       });
@@ -115,7 +110,6 @@ const AdminSetupPasswordPage = () => {
     }
   };
 
-  // Submit new password
   const handleSetupPassword = async (e) => {
     e.preventDefault();
 
@@ -155,18 +149,17 @@ const AdminSetupPasswordPage = () => {
         throw new Error(data.message || 'Failed to setup password');
       }
 
-      // Automatically log the user in
       authLogin(data.user, data.token);
 
       toast({
-        title: 'Welcome to Mellow Café Portal! 🎉',
-        description: `Logged in as ${data.user.role}.`,
+        title: 'Welcome to Mellow Café Portal',
+        description: `Signed in as ${data.user.role}.`,
       });
 
       navigate('/admin/dashboard');
     } catch (err) {
       toast({
-        title: 'Setup Error',
+        title: 'Setup error',
         description: err.message,
         variant: 'destructive',
       });
@@ -177,10 +170,10 @@ const AdminSetupPasswordPage = () => {
 
   if (verifyingToken) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-amber-800 mx-auto mb-3" />
-          <p className="text-stone-600 font-medium text-sm">Validating invite link...</p>
+      <div className="min-h-screen flex items-center justify-center bg-paper p-5">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-cafe" />
+          <p className="text-ink-muted text-sm">Validating invite link...</p>
         </div>
       </div>
     );
@@ -188,175 +181,170 @@ const AdminSetupPasswordPage = () => {
 
   if (tokenError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-        <Card className="w-full max-w-md shadow-lg border border-red-200 bg-white">
-          <CardHeader className="text-center pt-8">
-            <div className="mx-auto w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600 mb-2">
-              ⚠️
-            </div>
-            <CardTitle className="text-xl font-bold font-serif text-stone-900">
-              Invalid Setup Link
-            </CardTitle>
-            <p className="text-sm text-stone-500 mt-2">{tokenError}</p>
-          </CardHeader>
-          <CardContent className="px-8 pb-8 text-center">
-            <Link to="/login">
-              <Button className="w-full bg-amber-800 hover:bg-amber-900 text-white">
-                Go to Login
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen flex items-center justify-center bg-paper px-5 py-12">
+        <div className="w-full max-w-md bg-surface border border-rule p-8 text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-status-danger-soft flex items-center justify-center text-status-danger mb-4">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-2xl text-ink">Invalid setup link</h1>
+          <p className="text-sm text-ink-muted mt-2">{tokenError}</p>
+          <Link to="/login" className="block mt-6">
+            <Button className="w-full h-11 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold">
+              Go to sign in
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-      <Card className="w-full max-w-lg shadow-xl border border-stone-200/80 bg-white rounded-xl overflow-hidden">
-        {/* Top Banner */}
-        <div className="bg-amber-800 text-white p-6 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-700/80 text-2xl mb-2">
-            ☕
+    <div className="min-h-screen flex items-center justify-center bg-paper px-5 py-12">
+      <div className="w-full max-w-lg bg-surface border border-rule p-7 sm:p-9">
+        {/* Header */}
+        <div className="pb-6 border-b border-rule">
+          <div className="flex items-center gap-2 text-cafe mb-3">
+            <Coffee className="h-4 w-4" strokeWidth={1.75} />
+            <span className="text-xs font-semibold">Mellow Café Staff Onboarding</span>
           </div>
-          <h1 className="text-2xl font-serif font-bold">Admin Portal Setup</h1>
-          <p className="text-amber-100 text-xs mt-1">Verify your email and create your secure password</p>
+          <h1 className="font-display text-3xl text-ink">Set up your portal account</h1>
+          <p className="text-sm text-ink-muted mt-1.5">
+            Verify your email address and create a password for the staff dashboard.
+          </p>
         </div>
 
-        <CardContent className="p-6 md:p-8 space-y-6">
-          {/* User & Role Details */}
-          <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-stone-500 font-semibold uppercase tracking-wider">Account</p>
-              <p className="text-sm font-medium text-stone-900">{tokenData?.email}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-stone-500 font-semibold uppercase tracking-wider">Assigned Role</p>
-              <span className="inline-block bg-amber-100 text-amber-800 font-semibold text-xs px-2.5 py-0.5 rounded-full uppercase">
-                {tokenData?.role}
-              </span>
-            </div>
+        {/* Account & Role Summary */}
+        <div className="py-4 border-b border-rule flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs text-ink-muted">Account</p>
+            <p className="text-sm font-medium text-ink truncate">{tokenData?.email}</p>
           </div>
+          <div className="text-right shrink-0">
+            <p className="text-xs text-ink-muted">Assigned role</p>
+            <span className="inline-block mt-0.5 bg-cafe-soft text-cafe font-semibold text-xs px-2.5 py-0.5 rounded-full">
+              {tokenData?.role}
+            </span>
+          </div>
+        </div>
 
-          {/* STEP 1: Email OTP Verification */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-amber-800" />
-                1. Verify Your Email
-              </Label>
-              {otpVerified && (
-                <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Verified
-                </span>
-              )}
-            </div>
-
-            {!otpVerified ? (
-              <div className="space-y-3">
-                {!otpSent ? (
-                  <Button
-                    type="button"
-                    onClick={handleSendOtp}
-                    disabled={sendingOtp}
-                    variant="outline"
-                    className="w-full border-amber-800 text-amber-800 hover:bg-amber-50 font-medium text-sm py-2"
-                  >
-                    {sendingOtp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Sending Code...
-                      </>
-                    ) : (
-                      'Send 6-Digit Code to Email'
-                    )}
-                  </Button>
-                ) : (
-                  <div className="flex gap-2">
-                    <Input
-                      type="text"
-                      placeholder="Enter 6-digit code"
-                      value={otp}
-                      maxLength={6}
-                      onChange={(e) => setOtp(e.target.value.trim())}
-                      className="border-stone-200 bg-stone-50 text-center font-mono tracking-widest text-base"
-                    />
-                    <Button
-                      type="button"
-                      onClick={handleVerifyOtp}
-                      disabled={verifyingOtp || otp.length < 6}
-                      className="bg-amber-800 hover:bg-amber-900 text-white whitespace-nowrap"
-                    >
-                      {verifyingOtp ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify'}
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Email address confirmed. You can now set your password below.
-              </div>
+        {/* Step 1: Email Verification */}
+        <div className="py-6 border-b border-rule space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-semibold text-ink flex items-center gap-2">
+              <Mail className="w-4 h-4 text-cafe" />
+              1. Verify your email
+            </Label>
+            {otpVerified && (
+              <span className="text-xs text-status-success font-semibold flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Verified
+              </span>
             )}
           </div>
 
-          <hr className="border-stone-200" />
-
-          {/* STEP 2: Set New Password Form */}
-          <form onSubmit={handleSetupPassword} className="space-y-4">
-            <Label className="text-xs font-semibold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-amber-800" />
-              2. Set Your Portal Password
-            </Label>
-
-            <div className="space-y-1">
-              <Label htmlFor="new-pass" className="text-xs text-stone-500">New Password (min. 6 characters)</Label>
-              <Input
-                id="new-pass"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="border-stone-200 bg-stone-50"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="confirm-pass" className="text-xs text-stone-500">Confirm Password</Label>
-              <Input
-                id="confirm-pass"
-                type="password"
-                required
-                minLength={6}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                className="border-stone-200 bg-stone-50"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-amber-800 hover:bg-amber-900 text-white font-medium py-2.5 rounded-lg shadow transition-colors mt-2"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Setting Up Account...
-                </>
+          {!otpVerified ? (
+            <div className="space-y-3">
+              {!otpSent ? (
+                <Button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={sendingOtp}
+                  variant="outline"
+                  className="w-full h-11 rounded-full border-rule-strong text-ink hover:bg-paper font-medium text-sm cursor-pointer"
+                >
+                  {sendingOtp ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Sending code...
+                    </>
+                  ) : (
+                    'Send 6-digit code to email'
+                  )}
+                </Button>
               ) : (
-                <>
-                  Complete Setup &amp; Enter Dashboard
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </>
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    placeholder="Enter 6-digit code"
+                    value={otp}
+                    maxLength={6}
+                    onChange={(e) => setOtp(e.target.value.trim())}
+                    className="rounded-none h-11 border-rule-strong bg-paper text-center font-mono tracking-widest text-base focus-visible:ring-0 focus-visible:border-cafe"
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleVerifyOtp}
+                    disabled={verifyingOtp || otp.length < 6}
+                    className="rounded-none h-11 bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold px-5 whitespace-nowrap cursor-pointer"
+                  >
+                    {verifyingOtp ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Verify'}
+                  </Button>
+                </div>
               )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+            </div>
+          ) : (
+            <div className="p-3 bg-status-success-soft border border-status-success/20 text-status-success text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>Email confirmed. Create your password below.</span>
+            </div>
+          )}
+        </div>
+
+        {/* Step 2: Set Password */}
+        <form onSubmit={handleSetupPassword} className="pt-6 space-y-4">
+          <Label className="text-sm font-semibold text-ink flex items-center gap-2">
+            <Lock className="w-4 h-4 text-cafe" />
+            2. Create your portal password
+          </Label>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="new-pass" className="text-sm text-ink-2 font-normal">
+              New password (minimum 6 characters)
+            </Label>
+            <Input
+              id="new-pass"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="rounded-none h-11 border-rule-strong bg-paper focus-visible:ring-0 focus-visible:border-cafe"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm-pass" className="text-sm text-ink-2 font-normal">
+              Confirm password
+            </Label>
+            <Input
+              id="confirm-pass"
+              type="password"
+              required
+              minLength={6}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              className="rounded-none h-11 border-rule-strong bg-paper focus-visible:ring-0 focus-visible:border-cafe"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="w-full h-11 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold text-sm transition-colors duration-150 mt-2 cursor-pointer"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Setting up account...
+              </>
+            ) : (
+              'Complete setup and enter dashboard'
+            )}
+          </Button>
+        </form>
+      </div>
     </div>
   );
 };

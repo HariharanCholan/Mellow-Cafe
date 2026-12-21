@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { BarChart3, UtensilsCrossed, Receipt, ShieldCheck, Coffee, LogOut } from 'lucide-react';
 import './adminDashboard.css';
 import AnalyticsTab from './tabs/AnalyticsTab';
 import StockMenuTab from './tabs/StockMenuTab';
@@ -8,10 +9,10 @@ import OrdersTab from './tabs/OrdersTab';
 import AccessRequestsTab from './tabs/AccessRequestsTab';
 
 const tabs = [
-  { id: 'analytics', label: '📊 Analytics' },
-  { id: 'stock',     label: '🛒 Stock & Menu' },
-  { id: 'orders',    label: '📦 Orders' },
-  { id: 'access',    label: '🔐 Access Requests' },
+  { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+  { id: 'stock',     label: 'Stock & menu', Icon: UtensilsCrossed },
+  { id: 'orders',    label: 'Orders', Icon: Receipt },
+  { id: 'access',    label: 'Access requests', Icon: ShieldCheck },
 ];
 
 const AdminDashboard = () => {
@@ -37,42 +38,50 @@ const AdminDashboard = () => {
   return (
     <div className="admin-dashboard">
       {/* Header */}
-      <div className="admin-header">
+      <header className="admin-header">
         <div className="brand">
-          <div className="brand-logo">☕</div>
+          <div className="brand-logo">
+            <Coffee className="h-4 w-4" strokeWidth={1.75} />
+          </div>
           <div>
-            <div className="brand-name">Mellow Cafe</div>
-            <div className="brand-sub">Admin Dashboard</div>
+            <div className="brand-name">Mellow Café</div>
+            <div className="brand-sub">Staff portal</div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+
+        <div className="admin-header-actions">
           {user && (
-            <span style={{ fontSize: '.8rem', color: 'var(--admin-muted)' }}>
-              Signed in as <strong style={{ color: 'var(--admin-text)' }}>{user.name || user.email}</strong>{' '}
-              <span style={{ background: 'var(--admin-accent-light)', color: 'var(--admin-accent)', borderRadius: 999, padding: '1px 8px', fontSize: '.7rem', fontWeight: 600 }}>
-                {user.role}
+            <span className="admin-user-meta">
+              <span>
+                Signed in as <strong>{user.name || user.email}</strong>
               </span>
+              <span className="admin-role-pill">{user.role}</span>
             </span>
           )}
-          <button className="logout-btn" onClick={handleLogout}>Logout</button>
+          <button type="button" className="logout-btn" onClick={handleLogout}>
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign out</span>
+          </button>
         </div>
-      </div>
+      </header>
 
       {/* Tabs */}
-      <div className="tab-bar">
-        {tabs.map((tab) => (
+      <nav className="tab-bar" aria-label="Admin sections">
+        {tabs.map(({ id, label, Icon }) => (
           <button
-            key={tab.id}
-            className={activeTab === tab.id ? 'active' : ''}
-            onClick={() => setActiveTab(tab.id)}
+            key={id}
+            type="button"
+            className={activeTab === id ? 'active' : ''}
+            onClick={() => setActiveTab(id)}
           >
-            {tab.label}
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
+            <span>{label}</span>
           </button>
         ))}
-      </div>
+      </nav>
 
       {/* Content */}
-      <div className="tab-content">{renderTab()}</div>
+      <main className="tab-content">{renderTab()}</main>
     </div>
   );
 };

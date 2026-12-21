@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Coffee } from 'lucide-react';
 import API_BASE_URL from '@/config/api';
 
 const AdminRequestPage = () => {
@@ -32,7 +31,7 @@ const AdminRequestPage = () => {
         toast({ title: 'Request failed', description: data.message, variant: 'destructive' });
         return;
       }
-      toast({ title: 'Success', description: data.message });
+      toast({ title: 'Request submitted', description: data.message });
       navigate('/login');
     } catch (err) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
@@ -42,42 +41,70 @@ const AdminRequestPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-      <Card className="w-full max-w-md shadow-lg border border-stone-200/80 bg-white relative">
-        {/* Back Button */}
-        <div className="p-4 pb-0 flex items-center">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-amber-800 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back
-          </button>
-        </div>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-5 py-12">
+      <div className="w-full max-w-[440px]">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-6 cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
 
-        <CardHeader className="text-center pt-2">
-          <CardTitle className="text-2xl font-bold font-serif text-stone-900">Admin Access Request</CardTitle>
-          <p className="text-sm text-stone-500 mt-1">Fill the form and we will review your request.</p>
-        </CardHeader>
-        <CardContent className="px-8 pb-8">
+        <div className="bg-surface border border-rule p-7 sm:p-8">
+          <div className="pb-6 mb-6 border-b border-rule">
+            <div className="flex items-center gap-2 text-cafe mb-3">
+              <Coffee className="h-4 w-4" strokeWidth={1.75} />
+              <span className="text-xs font-semibold">Mellow Café Staff</span>
+            </div>
+            <h1 className="font-display text-3xl text-ink">Request staff access</h1>
+            <p className="text-sm text-ink-muted mt-1.5">
+              Submit your details and a café administrator will review your request.
+            </p>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <Label htmlFor="name" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Name</Label>
-              <Input id="name" required onChange={handleChange} className="border-stone-200 bg-stone-50/50" />
+            <div className="space-y-1.5">
+              <Label htmlFor="name" className="text-sm font-medium text-ink">
+                Full name
+              </Label>
+              <Input
+                id="name"
+                required
+                onChange={handleChange}
+                className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+              />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="email" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Email</Label>
-              <Input id="email" type="email" required onChange={handleChange} className="border-stone-200 bg-stone-50/50" />
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-sm font-medium text-ink">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                required
+                onChange={handleChange}
+                className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+              />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="reason" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Reason (optional)</Label>
-              <Input id="reason" onChange={handleChange} className="border-stone-200 bg-stone-50/50" />
+
+            <div className="space-y-1.5">
+              <Label htmlFor="reason" className="text-sm font-medium text-ink">
+                Reason (optional)
+              </Label>
+              <Input
+                id="reason"
+                onChange={handleChange}
+                className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+              />
             </div>
+
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full bg-amber-800 hover:bg-amber-900 text-white font-medium py-2 rounded-md transition-colors"
+              className="w-full h-11 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold text-sm transition-colors duration-150 mt-2 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -85,12 +112,12 @@ const AdminRequestPage = () => {
                   Submitting...
                 </>
               ) : (
-                'Submit Request'
+                'Submit request'
               )}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };

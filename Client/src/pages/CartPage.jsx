@@ -56,14 +56,14 @@ const CartPage = () => {
               window.open(data.invoiceUrl, "_blank");
               navigate('/order-confirmation');
             } else {
-              alert("Payment verification failed ❌");
+              alert("Payment verification failed");
             }
           } catch (err) {
             console.error(err);
           }
         },
 
-        theme: { color: "#92400E" },
+        theme: { color: "#8c3b1c" },
       };
 
       const rzp = new window.Razorpay(options);
@@ -90,71 +90,97 @@ const CartPage = () => {
         <title>Your Cart - Mellow Café</title>
       </Helmet>
 
-      <div className="bg-stone-50 min-h-screen">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-
+      <div className="bg-paper">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
           {/* Header */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Link to="/" className="inline-flex items-center gap-2 text-stone-500 hover:text-amber-800 transition-colors text-sm font-medium mb-8">
-              <ArrowLeft className="h-4 w-4" /> Continue Shopping
+          <div className="pb-8 border-b border-rule">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-6"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Continue browsing
             </Link>
-            <p className="text-xs font-semibold text-amber-800 uppercase tracking-widest mb-1">Checkout</p>
-            <h1 className="text-3xl font-bold font-serif text-stone-900">Your Cart</h1>
-            <p className="text-stone-500 text-sm mt-1">{cartCount} {cartCount === 1 ? 'item' : 'items'}</p>
-          </motion.div>
 
-          <div className="mt-8 grid lg:grid-cols-12 gap-8">
+            <div className="flex items-baseline justify-between gap-4">
+              <h1 className="font-display text-3xl sm:text-4xl text-ink">Your Cart</h1>
+              <p className="text-sm text-ink-muted tabular-nums">
+                {cartCount} {cartCount === 1 ? 'item' : 'items'}
+              </p>
+            </div>
+          </div>
 
+          <div className="mt-8 grid lg:grid-cols-12 gap-10 items-start">
             {/* Cart Items */}
             <section className="lg:col-span-7">
               {cartItems.length === 0 ? (
-                <div className="text-center py-20 bg-white border border-stone-200/80 rounded-2xl">
-                  <ShoppingBag className="mx-auto h-14 w-14 text-stone-200 mb-4" />
-                  <h2 className="text-lg font-semibold text-stone-700">Your cart is empty</h2>
-                  <p className="text-stone-400 text-sm mt-1">Add something delicious from our menu!</p>
-                  <Link to="/" className="inline-block mt-5 text-sm font-semibold text-amber-800 hover:text-amber-900 underline">
-                    Browse Menu
+                <div className="py-16 px-6 text-center bg-surface border border-rule">
+                  <ShoppingBag className="mx-auto h-10 w-10 text-rule-strong mb-4" strokeWidth={1.5} />
+                  <h2 className="font-display text-2xl text-ink">Your cart is empty</h2>
+                  <p className="text-ink-muted text-sm mt-2">
+                    Explore the menu to add beverages or bakes for pickup.
+                  </p>
+                  <Link
+                    to="/"
+                    className="inline-flex items-center justify-center mt-6 px-6 py-2.5 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink text-sm font-semibold transition-colors duration-150"
+                  >
+                    Browse menu
                   </Link>
                 </div>
               ) : (
-                <div className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm divide-y divide-stone-100">
-                  <AnimatePresence>
-                    {cartItems.map(item => (
+                <div className="bg-surface border border-rule divide-y divide-rule">
+                  <AnimatePresence initial={false}>
+                    {cartItems.map((item) => (
                       <motion.div
                         key={item.cartId}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 10 }}
-                        className="flex items-center justify-between p-4"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        className="flex items-center justify-between gap-4 p-5"
                       >
-                        <div className="flex-grow min-w-0">
-                          <p className="font-semibold text-stone-900 text-sm truncate">{item.name}</p>
-                          {item.option && <p className="text-xs text-stone-400 mt-0.5">{item.option}</p>}
-                          <p className="text-xs text-stone-500 mt-1">₹{item.price} each</p>
+                        <div className="min-w-0">
+                          <p className="font-display text-lg text-ink truncate">{item.name}</p>
+                          {item.option && (
+                            <p className="text-xs text-ink-muted mt-0.5">{item.option}</p>
+                          )}
+                          <p className="text-xs text-ink-muted mt-1 tabular-nums">
+                            ₹{item.price} each
+                          </p>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0 ml-4">
-                          <div className="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-lg px-2 py-1">
+                        <div className="flex items-center gap-4 shrink-0">
+                          <div className="inline-flex items-center border border-rule bg-paper">
                             <button
+                              type="button"
+                              aria-label={`Decrease quantity of ${item.name}`}
                               onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
-                              className="h-5 w-5 flex items-center justify-center text-stone-600 hover:text-amber-800 transition-colors cursor-pointer"
+                              className="h-8 w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
                             >
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="w-4 text-center text-sm font-semibold text-stone-900">{item.quantity}</span>
+                            <span className="w-7 text-center text-sm font-semibold text-ink tabular-nums">
+                              {item.quantity}
+                            </span>
                             <button
+                              type="button"
+                              aria-label={`Increase quantity of ${item.name}`}
                               onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
-                              className="h-5 w-5 flex items-center justify-center text-stone-600 hover:text-amber-800 transition-colors cursor-pointer"
+                              className="h-8 w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
 
-                          <span className="text-sm font-bold text-stone-900 w-14 text-right">₹{item.price * item.quantity}</span>
+                          <span className="font-display text-lg text-ink w-16 text-right tabular-nums">
+                            ₹{item.price * item.quantity}
+                          </span>
 
                           <button
+                            type="button"
+                            aria-label={`Remove ${item.name}`}
                             onClick={() => removeFromCart(item.cartId)}
-                            className="text-stone-300 hover:text-red-400 transition-colors cursor-pointer"
+                            className="p-1.5 text-ink-muted hover:text-status-danger transition-colors duration-150 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -169,36 +195,51 @@ const CartPage = () => {
             {/* Order Summary */}
             {cartItems.length > 0 && (
               <section className="lg:col-span-5">
-                <div className="bg-white border border-stone-200/80 rounded-2xl p-6 shadow-sm sticky top-24">
-                  <h2 className="text-base font-bold text-stone-900 mb-6">Order Summary</h2>
+                <div className="bg-surface border border-rule p-6 sm:p-7 sticky top-24">
+                  <h2 className="font-display text-2xl text-ink pb-4 border-b border-rule">
+                    Order summary
+                  </h2>
 
-                  <div className="space-y-3 text-sm text-stone-600 border-b border-stone-100 pb-4">
-                    {cartItems.map(item => (
-                      <div key={item.cartId} className="flex justify-between">
-                        <span className="truncate max-w-[60%]">{item.name} × {item.quantity}</span>
-                        <span>₹{item.price * item.quantity}</span>
+                  <div className="space-y-3 py-4 text-sm text-ink-2 border-b border-rule">
+                    {cartItems.map((item) => (
+                      <div key={item.cartId} className="flex justify-between gap-4">
+                        <span className="truncate">
+                          {item.name} × {item.quantity}
+                        </span>
+                        <span className="tabular-nums shrink-0 text-ink">
+                          ₹{item.price * item.quantity}
+                        </span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex justify-between items-center pt-4 text-base font-bold text-stone-900">
-                    <span>Total</span>
-                    <span>₹{cartTotal}</span>
+                  <div className="flex justify-between items-baseline py-5 border-b border-rule">
+                    <span className="text-sm font-semibold text-ink">Total</span>
+                    <span className="font-display text-2xl text-ink tabular-nums">
+                      ₹{cartTotal}
+                    </span>
                   </div>
 
                   {/* Pickup Time */}
                   <div className="mt-5">
-                    <label className="flex items-center gap-2 text-xs font-semibold text-stone-600 uppercase tracking-wider mb-2">
-                      <Clock className="h-3.5 w-3.5 text-amber-800" /> Pickup Time
+                    <label
+                      htmlFor="pickup-time"
+                      className="flex items-center gap-2 text-sm font-medium text-ink mb-2"
+                    >
+                      <Clock className="h-4 w-4 text-cafe" />
+                      Pickup time
                     </label>
                     <select
+                      id="pickup-time"
                       value={pickupTime}
                       onChange={(e) => setPickupTime(e.target.value)}
-                      className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm bg-stone-50 text-stone-800 focus:outline-none focus:border-amber-800 focus:ring-1 focus:ring-amber-800/20 cursor-pointer"
+                      className="w-full border border-rule-strong bg-paper px-3.5 py-2.5 text-sm text-ink cursor-pointer"
                     >
-                      <option value="">Select a time slot</option>
-                      {getPickupTimeOptions().map(t => (
-                        <option key={t} value={t}>{t}</option>
+                      <option value="">Select a pickup slot</option>
+                      {getPickupTimeOptions().map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -206,16 +247,17 @@ const CartPage = () => {
                   {/* Pay Button */}
                   <Button
                     onClick={handlePayment}
-                    className="w-full mt-5 bg-amber-800 hover:bg-amber-900 text-white font-semibold py-3 rounded-xl transition-colors cursor-pointer"
+                    className="w-full mt-6 h-11 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold text-sm transition-colors duration-150 cursor-pointer"
                   >
-                    Pay & Place Order
+                    Pay and place order
                   </Button>
 
-                  <p className="text-center text-xs text-stone-400 mt-3">Secured by Razorpay</p>
+                  <p className="text-center text-xs text-ink-muted mt-3">
+                    Payments processed securely via Razorpay
+                  </p>
                 </div>
               </section>
             )}
-
           </div>
         </div>
       </div>

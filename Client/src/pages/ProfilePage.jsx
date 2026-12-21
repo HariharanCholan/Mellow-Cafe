@@ -3,8 +3,7 @@ import { Helmet } from "react-helmet";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { motion } from 'framer-motion';
-import { User, ShoppingBag, Heart, RotateCcw, Plus, LogOut } from 'lucide-react';
+import { ShoppingBag, Heart, RotateCcw, Plus, LogOut, ChevronDown, Loader2 } from 'lucide-react';
 import API_BASE_URL from "@/config/api";
 
 const ProfilePage = () => {
@@ -37,7 +36,6 @@ const ProfilePage = () => {
       if (data.profile) {
         setProfile(data.profile);
       } else {
-        // Fallback to local user data if backend profile isn't populated
         setProfile(user);
       }
     } catch (err) {
@@ -56,8 +54,8 @@ const ProfilePage = () => {
       setOrders(data.orders || []);
 
       const counts = {};
-      data.orders?.forEach(order => {
-        order.items?.forEach(item => {
+      data.orders?.forEach((order) => {
+        order.items?.forEach((item) => {
           counts[item.name] = (counts[item.name] || 0) + 1;
         });
       });
@@ -118,10 +116,10 @@ const ProfilePage = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="h-8 w-8 border-2 border-amber-800 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-stone-500 text-sm">Loading your profile...</p>
+      <div className="min-h-[60vh] bg-paper flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-cafe" />
+          <p className="text-ink-muted text-sm">Loading your profile...</p>
         </div>
       </div>
     );
@@ -130,146 +128,153 @@ const ProfilePage = () => {
   return (
     <>
       <Helmet>
-        <title>Profile - Mellow Café</title>
+        <title>Account - Mellow Café</title>
       </Helmet>
 
-      <div className="min-h-screen bg-stone-50 py-10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
-
-          {/* Profile Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="bg-white border border-stone-200/80 rounded-2xl shadow-sm p-8 mb-6"
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-5">
-                {/* Avatar */}
-                <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-stone-100 bg-stone-100 flex items-center justify-center shrink-0">
+      <div className="bg-paper py-10 sm:py-12">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8 space-y-6">
+          {/* Profile Header */}
+          <section className="bg-surface border border-rule p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="h-16 w-16 rounded-full overflow-hidden border border-rule bg-paper-2 flex items-center justify-center shrink-0">
                   {profile.picture && profile.picture !== "null" ? (
                     <img
                       src={profile.picture}
-                      alt="Profile"
+                      alt={profile.name || "Profile"}
                       className="h-full w-full object-cover"
                       onError={(e) => (e.target.style.display = "none")}
                     />
                   ) : (
-                    <span className="text-2xl font-bold text-stone-500">
+                    <span className="font-display text-2xl text-ink-2">
                       {profile.name?.[0]?.toUpperCase()}
                     </span>
                   )}
                 </div>
 
-                {/* Details */}
-                <div>
-                  <h1 className="text-2xl font-bold font-serif text-stone-900">{profile.name}</h1>
-                  <p className="text-stone-500 text-sm mt-0.5">{profile.email}</p>
-                  {profile.phone && <p className="text-stone-500 text-sm">{profile.phone}</p>}
-                  <span className="inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 uppercase tracking-wider">
-                    {profile.type === 'google' ? 'Google Account' : 'Member'}
+                <div className="min-w-0">
+                  <h1 className="font-display text-2xl sm:text-3xl text-ink truncate">
+                    {profile.name}
+                  </h1>
+                  <p className="text-ink-muted text-sm mt-0.5 truncate">{profile.email}</p>
+                  {profile.phone && (
+                    <p className="text-ink-muted text-sm tabular-nums">{profile.phone}</p>
+                  )}
+                  <span className="inline-block mt-2.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-cafe-soft text-cafe">
+                    {profile.type === 'google' ? 'Google account' : 'Member'}
                   </span>
                 </div>
               </div>
 
-              {/* Logout */}
               <button
+                type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1 text-sm text-stone-400 hover:text-red-400 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-status-danger transition-colors duration-150 cursor-pointer shrink-0"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Logout</span>
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </div>
-          </motion.div>
+          </section>
 
           {/* Favourites */}
           {favourites.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="bg-white border border-stone-200/80 rounded-2xl shadow-sm p-6 mb-6"
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <Heart className="h-4 w-4 text-amber-800" />
-                <h2 className="font-bold text-stone-900 text-sm uppercase tracking-wider">Favourite Dishes</h2>
+            <section className="bg-surface border border-rule p-6">
+              <div className="flex items-center gap-2 pb-3 border-b border-rule mb-4">
+                <Heart className="h-4 w-4 text-cafe" strokeWidth={1.75} />
+                <h2 className="font-display text-xl text-ink">Favourite dishes</h2>
               </div>
               <div className="flex flex-wrap gap-2">
                 {favourites.map((dish, i) => (
-                  <span key={i} className="bg-stone-50 border border-stone-200 text-stone-700 text-sm px-3 py-1 rounded-full">
+                  <span
+                    key={i}
+                    className="bg-paper border border-rule text-ink text-sm px-3.5 py-1.5 rounded-full"
+                  >
                     {dish}
                   </span>
                 ))}
               </div>
-            </motion.div>
+            </section>
           )}
 
-          {/* Orders */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
-            className="bg-white border border-stone-200/80 rounded-2xl shadow-sm overflow-hidden"
-          >
+          {/* Order History */}
+          <section className="bg-surface border border-rule overflow-hidden">
             <button
+              type="button"
               onClick={() => setShowOrders(!showOrders)}
-              className="w-full flex items-center justify-between px-6 py-4 hover:bg-stone-50 transition-colors cursor-pointer"
+              aria-expanded={showOrders}
+              className="w-full flex items-center justify-between px-6 py-5 hover:bg-paper transition-colors duration-150 cursor-pointer text-left"
             >
-              <div className="flex items-center gap-2">
-                <ShoppingBag className="h-4 w-4 text-amber-800" />
-                <span className="font-bold text-stone-900 text-sm uppercase tracking-wider">Order History</span>
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag className="h-4 w-4 text-cafe" strokeWidth={1.75} />
+                <span className="font-display text-xl text-ink">Order history</span>
                 {orders.length > 0 && (
-                  <span className="bg-amber-50 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-cafe-soft text-cafe text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums">
                     {orders.length}
                   </span>
                 )}
               </div>
-              <span className="text-stone-400 text-sm">{showOrders ? '▲' : '▼'}</span>
+              <ChevronDown
+                className={`h-4 w-4 text-ink-muted transition-transform duration-150 ${
+                  showOrders ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
             {showOrders && (
-              <div className="border-t border-stone-100">
+              <div className="border-t border-rule">
                 {orders.length === 0 ? (
-                  <div className="text-center py-12">
-                    <ShoppingBag className="h-10 w-10 text-stone-200 mx-auto mb-2" />
-                    <p className="text-stone-400 text-sm">No orders yet. Start exploring the menu!</p>
+                  <div className="text-center py-12 px-6">
+                    <ShoppingBag className="h-8 w-8 text-rule-strong mx-auto mb-2" strokeWidth={1.5} />
+                    <p className="text-ink-muted text-sm">
+                      No orders yet. Explore the menu to place your first order.
+                    </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-stone-100">
-                    {orders.map(order => (
-                      <div key={order._id} className="p-5">
-                        <div className="flex items-center justify-between mb-3">
-                          <p className="text-xs text-stone-400">
+                  <div className="divide-y divide-rule">
+                    {orders.map((order) => (
+                      <div key={order._id} className="p-6">
+                        <div className="flex items-baseline justify-between mb-3">
+                          <p className="text-xs text-ink-muted tabular-nums">
                             {new Date(order.timestamp).toLocaleDateString('en-IN', {
-                              day: 'numeric', month: 'short', year: 'numeric'
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
                             })}
                           </p>
-                          <p className="font-bold text-stone-900">₹{order.total || order.totalAmount || 0}</p>
+                          <p className="font-display text-xl text-ink tabular-nums">
+                            ₹{order.total || order.totalAmount || 0}
+                          </p>
                         </div>
 
-                        <ul className="space-y-1 mb-4">
+                        <ul className="space-y-1.5 mb-5">
                           {order.items.map((item, i) => (
-                            <li key={i} className="text-sm text-stone-600 flex justify-between">
+                            <li key={i} className="text-sm text-ink-2 flex justify-between gap-4">
                               <span>{item.name}</span>
-                              <span className="text-stone-400">× {item.quantity || 1}</span>
+                              <span className="text-ink-muted tabular-nums">
+                                × {item.quantity || 1}
+                              </span>
                             </li>
                           ))}
                         </ul>
 
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2.5">
                           <button
+                            type="button"
                             onClick={() => handleReorder(order.items)}
-                            className="flex items-center gap-1.5 text-xs font-semibold text-white bg-amber-800 hover:bg-amber-900 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cafe-ink bg-cafe hover:bg-cafe-hover px-4 py-2 rounded-full transition-colors duration-150 cursor-pointer"
                           >
-                            <RotateCcw className="h-3 w-3" /> Reorder
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Reorder
                           </button>
 
                           <button
+                            type="button"
                             onClick={() => handleIncludeAll(order.items)}
-                            className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer border border-amber-200"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cafe bg-surface hover:bg-cafe-soft px-4 py-2 rounded-full transition-colors duration-150 cursor-pointer border border-rule-strong"
                           >
-                            <Plus className="h-3 w-3" /> Add to Cart
+                            <Plus className="h-3.5 w-3.5" />
+                            Add to cart
                           </button>
                         </div>
                       </div>
@@ -278,8 +283,7 @@ const ProfilePage = () => {
                 )}
               </div>
             )}
-          </motion.div>
-
+          </section>
         </div>
       </div>
     </>

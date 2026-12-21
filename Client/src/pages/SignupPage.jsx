@@ -6,12 +6,10 @@ import { Helmet } from "react-helmet";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { useToast } from "../components/ui/use-toast";
-import { Coffee } from "lucide-react";
+import { Coffee, CheckCircle2 } from "lucide-react";
 import API_BASE_URL from "@/config/api";
 
-// Google signup (keep if needed)
 import { auth, provider } from "../firebase";
 import { signInWithPopup } from "firebase/auth";
 
@@ -27,17 +25,11 @@ const SignupPage = () => {
     agree: false,
   });
 
-  /* ---------------------------------------------------
-      OTP STATES
-  ----------------------------------------------------- */
   const [otp, setOtp] = useState("");
   const [token, setToken] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
 
-  /* ---------------------------------------------------
-      INPUT HANDLER
-  ----------------------------------------------------- */
   const handleChange = (e) => {
     const { id, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -46,9 +38,6 @@ const SignupPage = () => {
     }));
   };
 
-  /* ---------------------------------------------------
-      GOOGLE SIGNUP
-  ----------------------------------------------------- */
   const handleGoogleSignup = async () => {
     try {
       await signInWithPopup(auth, provider);
@@ -63,9 +52,6 @@ const SignupPage = () => {
     }
   };
 
-  /* ---------------------------------------------------
-      SEND OTP (EMAIL)
-  ----------------------------------------------------- */
   const sendOTP = async () => {
     if (!formData.email) {
       toast({ title: "Enter email", variant: "destructive" });
@@ -88,7 +74,7 @@ const SignupPage = () => {
       setToken(data.token);
       setOtpSent(true);
 
-      toast({ title: "OTP sent to email 📩" });
+      toast({ title: "Verification code sent to your email" });
     } catch (err) {
       toast({
         title: "Failed to send OTP",
@@ -98,9 +84,6 @@ const SignupPage = () => {
     }
   };
 
-  /* ---------------------------------------------------
-      VERIFY OTP
-  ----------------------------------------------------- */
   const verifyOTP = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/verify-otp`, {
@@ -119,18 +102,15 @@ const SignupPage = () => {
       if (!res.ok) throw new Error(data.message);
 
       setIsVerified(true);
-      toast({ title: "Email Verified ✅" });
+      toast({ title: "Email verified" });
     } catch (err) {
       toast({
-        title: "Invalid or Expired OTP",
+        title: "Invalid or expired OTP",
         variant: "destructive",
       });
     }
   };
 
-  /* ---------------------------------------------------
-      REGISTER USER
-  ----------------------------------------------------- */
   const handleRegister = async (e) => {
     e.preventDefault();
 
@@ -182,7 +162,7 @@ const SignupPage = () => {
         return;
       }
 
-      toast({ title: "Account Created 🎉" });
+      toast({ title: "Account created" });
       navigate("/login");
     } catch {
       toast({ title: "Server Error", variant: "destructive" });
@@ -192,182 +172,183 @@ const SignupPage = () => {
   return (
     <>
       <Helmet>
-        <title>Sign Up - Mellow Café</title>
+        <title>Create Account - Mellow Café</title>
       </Helmet>
 
-      <div className="min-h-screen flex flex-col items-center justify-center bg-stone-50 p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-md"
-        >
-          <Card className="shadow-md border border-stone-200/80 bg-white">
-            <CardHeader className="text-center pt-8">
-              <div className="mx-auto h-12 w-12 rounded-full bg-stone-100 flex items-center justify-center mb-2">
-                <Coffee className="h-6 w-6 text-amber-800" />
+      <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-5 py-12">
+        <div className="w-full max-w-[440px]">
+          <div className="flex flex-col items-center text-center mb-8">
+            <div className="h-11 w-11 rounded-full border border-rule bg-surface flex items-center justify-center mb-3.5">
+              <Coffee className="h-5 w-5 text-cafe" strokeWidth={1.75} />
+            </div>
+            <h1 className="font-display text-3xl text-ink">Create account</h1>
+            <p className="text-sm text-ink-muted mt-1.5">
+              Join Mellow Café to order ahead and save your favourites.
+            </p>
+          </div>
+
+          <div className="bg-surface border border-rule p-7 sm:p-8">
+            <form onSubmit={handleRegister} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="text-sm font-medium text-ink">
+                  Full name
+                </Label>
+                <Input
+                  id="name"
+                  placeholder="Jane Doe"
+                  onChange={handleChange}
+                  required
+                  className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+                />
               </div>
-              <CardTitle className="text-2xl font-bold font-serif text-stone-900">
-                Create Account
-              </CardTitle>
-              <p className="text-sm text-stone-500 mt-1">
-                Join Mellow Café to start ordering
-              </p>
-            </CardHeader>
 
-            <CardContent className="px-8 pb-8">
-              <form onSubmit={handleRegister} className="space-y-4">
-
-                <div className="space-y-1">
-                  <Label htmlFor="name" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Full Name</Label>
+              {/* Email + OTP */}
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-sm font-medium text-ink">
+                  Email
+                </Label>
+                <div className="flex gap-2">
                   <Input
-                    id="name"
-                    placeholder="Jane Doe"
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
                     onChange={handleChange}
                     required
-                    className="border-stone-200 focus-visible:ring-amber-800/20 focus-visible:border-amber-800 bg-stone-50/50"
+                    disabled={isVerified}
+                    className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
                   />
+                  <Button
+                    type="button"
+                    onClick={sendOTP}
+                    disabled={isVerified}
+                    className="rounded-none h-11 bg-ink hover:bg-ink-2 text-surface text-xs font-semibold px-4 shrink-0 cursor-pointer disabled:opacity-45 transition-colors duration-150"
+                  >
+                    {otpSent ? "Resend" : "Send code"}
+                  </Button>
                 </div>
+              </div>
 
-                {/* EMAIL + OTP SEND */}
-                <div className="space-y-1">
-                  <Label htmlFor="email" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Email</Label>
+              {/* OTP Input */}
+              {otpSent && !isVerified && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-1.5"
+                >
+                  <Label className="text-sm font-medium text-ink">
+                    Verification code
+                  </Label>
                   <div className="flex gap-2">
                     <Input
-                      id="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      onChange={handleChange}
-                      required
-                      disabled={isVerified}
-                      className="border-stone-200 focus-visible:ring-amber-800/20 focus-visible:border-amber-800 bg-stone-50/50"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      placeholder="6-digit code"
+                      className="rounded-none h-11 border-rule-strong bg-paper text-ink font-mono tracking-widest focus-visible:ring-0 focus-visible:border-cafe"
                     />
                     <Button
                       type="button"
-                      onClick={sendOTP}
-                      disabled={isVerified}
-                      className="bg-stone-800 hover:bg-stone-900 text-white text-xs px-3 shrink-0 cursor-pointer disabled:opacity-50"
+                      onClick={verifyOTP}
+                      className="rounded-none h-11 bg-cafe hover:bg-cafe-hover text-cafe-ink text-xs font-semibold px-4 shrink-0 cursor-pointer transition-colors duration-150"
                     >
-                      {otpSent ? "Resend" : "Send OTP"}
+                      Verify
                     </Button>
                   </div>
+                </motion.div>
+              )}
+
+              {/* Verified Badge */}
+              {isVerified && (
+                <div className="flex items-center gap-2 text-sm text-status-success bg-status-success-soft border border-status-success/20 px-3.5 py-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>Email verified</span>
                 </div>
+              )}
 
-                {/* OTP INPUT */}
-                {otpSent && !isVerified && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="space-y-1"
-                  >
-                    <Label className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Enter OTP</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
-                        placeholder="6-digit code"
-                        className="border-stone-200 focus-visible:ring-amber-800/20 focus-visible:border-amber-800 bg-stone-50/50 tracking-widest"
-                      />
-                      <Button
-                        type="button"
-                        onClick={verifyOTP}
-                        className="bg-amber-800 hover:bg-amber-900 text-white text-xs px-3 shrink-0 cursor-pointer"
-                      >
-                        Verify
-                      </Button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* VERIFIED BADGE */}
-                {isVerified && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2"
-                  >
-                    <svg className="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Email verified successfully
-                  </motion.div>
-                )}
-
-                <div className="space-y-1">
-                  <Label htmlFor="password" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    onChange={handleChange}
-                    required
-                    className="border-stone-200 focus-visible:ring-amber-800/20 focus-visible:border-amber-800 bg-stone-50/50"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="confirmPassword" className="text-xs font-semibold text-stone-600 uppercase tracking-wider">Confirm Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    onChange={handleChange}
-                    required
-                    className="border-stone-200 focus-visible:ring-amber-800/20 focus-visible:border-amber-800 bg-stone-50/50"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    id="agree"
-                    type="checkbox"
-                    onChange={handleChange}
-                    className="rounded border-stone-300 text-amber-800 focus:ring-amber-800/20 cursor-pointer"
-                  />
-                  <Label htmlFor="agree" className="text-sm text-stone-600 cursor-pointer">
-                    I agree to the{" "}
-                    <span className="text-amber-800 underline font-medium cursor-pointer">Terms & Conditions</span>
-                  </Label>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full bg-amber-800 hover:bg-amber-900 text-white font-medium py-2 rounded-md transition-colors mt-4 cursor-pointer"
-                >
-                  Create Account
-                </Button>
-
-                <div className="relative my-2">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-stone-200" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-white px-2 text-stone-400">Or</span>
-                  </div>
-                </div>
-
-                <Button
-                  type="button"
-                  onClick={handleGoogleSignup}
-                  className="w-full bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 hover:border-stone-300 font-medium py-2 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24">
-                    <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.578-7.859-8s3.529-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l3.227-3.107C18.29 1.926 15.474 1 12.24 1 6.01 1 1 6.01 1 12.24s5.01 11.24 11.24 11.24c6.502 0 10.822-4.57 10.822-11.025 0-.742-.08-1.305-.18-1.854H12.24z" />
-                  </svg>
-                  Sign up with Google
-                </Button>
-              </form>
-
-              <div className="text-center text-sm text-stone-500 mt-6">
-                Already have an account?{" "}
-                <button
-                  className="font-semibold text-amber-800 hover:text-amber-900 underline transition-colors cursor-pointer"
-                  onClick={() => navigate("/login")}
-                >
-                  Login
-                </button>
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-sm font-medium text-ink">
+                  Password
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  onChange={handleChange}
+                  required
+                  className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+                />
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmPassword" className="text-sm font-medium text-ink">
+                  Confirm password
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  onChange={handleChange}
+                  required
+                  className="rounded-none h-11 border-rule-strong bg-paper text-ink focus-visible:ring-0 focus-visible:border-cafe"
+                />
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <input
+                  id="agree"
+                  type="checkbox"
+                  onChange={handleChange}
+                  className="h-4 w-4 accent-[var(--color-accent)] cursor-pointer"
+                />
+                <Label htmlFor="agree" className="text-sm text-ink-2 cursor-pointer font-normal">
+                  I agree to the{" "}
+                  <span className="text-cafe underline underline-offset-4 font-medium">
+                    Terms &amp; Conditions
+                  </span>
+                </Label>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-11 rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink font-semibold text-sm transition-colors duration-150 mt-2 cursor-pointer"
+              >
+                Create account
+              </Button>
+
+              <div className="relative py-2">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-rule" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="bg-surface px-3 text-ink-muted">or</span>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={handleGoogleSignup}
+                className="w-full h-11 rounded-full bg-surface hover:bg-paper text-ink border border-rule-strong font-medium text-sm transition-colors duration-150 cursor-pointer flex items-center justify-center gap-2.5"
+              >
+                <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.578-7.859-8s3.529-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l3.227-3.107C18.29 1.926 15.474 1 12.24 1 6.01 1 1 6.01 1 12.24s5.01 11.24 11.24 11.24c6.502 0 10.822-4.57 10.822-11.025 0-.742-.08-1.305-.18-1.854H12.24z"
+                  />
+                </svg>
+                Sign up with Google
+              </Button>
+            </form>
+
+            <div className="text-center text-sm text-ink-muted mt-6 pt-5 border-t border-rule">
+              Already have an account?{" "}
+              <button
+                type="button"
+                className="font-semibold text-cafe hover:text-cafe-hover underline underline-offset-4 transition-colors duration-150 cursor-pointer"
+                onClick={() => navigate("/login")}
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Receipt, AlertTriangle } from 'lucide-react';
 import API_BASE_URL, { authFetch } from '@/config/api';
 
 const OrdersTab = () => {
@@ -29,7 +30,9 @@ const OrdersTab = () => {
       });
   };
 
-  useEffect(() => { fetchOrders(page); }, [page]);
+  useEffect(() => {
+    fetchOrders(page);
+  }, [page]);
 
   const fmt = (ts) => {
     if (!ts) return '—';
@@ -37,26 +40,35 @@ const OrdersTab = () => {
   };
 
   if (loading) return <div className="admin-loading">Loading orders…</div>;
-  if (error)   return <div className="admin-empty">⚠️ Could not load orders: {error}</div>;
+  if (error) {
+    return (
+      <div className="admin-empty">
+        <AlertTriangle className="h-6 w-6 text-status-danger" />
+        <span>Could not load orders: {error}</span>
+      </div>
+    );
+  }
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--admin-text)', margin: 0 }}>
+      <div className="admin-toolbar">
+        <h1 className="admin-page-title">
           Orders
-          <span style={{ color: 'var(--admin-muted)', fontWeight: 400, marginLeft: 8 }}>({total} total)</span>
+          <span className="admin-count-note">({total} total)</span>
         </h1>
       </div>
 
       {orders.length === 0 ? (
-        <div className="admin-empty" style={{ padding: '48px 24px' }}>
-          <p style={{ fontSize: '2rem', marginBottom: 12 }}>📦</p>
-          <p style={{ fontWeight: 600 }}>No orders yet.</p>
-          <p style={{ fontSize: '.82rem', color: 'var(--admin-muted)', marginTop: 4 }}>Orders placed by customers will appear here.</p>
+        <div className="section-card">
+          <div className="admin-empty">
+            <Receipt className="h-7 w-7 text-rule-strong" strokeWidth={1.5} />
+            <p>No orders yet.</p>
+            <p className="admin-cell-muted">Orders placed by customers will appear here.</p>
+          </div>
         </div>
       ) : (
         <>
-          <div className="section-card" style={{ padding: 0, overflowX: 'auto' }}>
+          <div className="section-card section-card--flush">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -71,28 +83,34 @@ const OrdersTab = () => {
               <tbody>
                 {orders.map((order) => (
                   <tr key={order._id}>
-                    <td style={{ fontFamily: 'monospace', fontSize: '.75rem', color: 'var(--admin-muted)' }}>
+                    <td className="admin-cell-mono">
                       #{order._id?.slice(-8)?.toUpperCase()}
                     </td>
-                    <td style={{ fontSize: '.8rem' }}>{order.userEmail || '—'}</td>
-                    <td style={{ fontSize: '.78rem', color: 'var(--admin-muted)', whiteSpace: 'nowrap' }}>
+                    <td>{order.userEmail || '—'}</td>
+                    <td className="admin-cell-muted">
                       {fmt(order.timestamp || order.createdAt)}
                     </td>
                     <td>
                       {(order.items || []).slice(0, 2).map((item, i) => (
-                        <span key={i} style={{ fontSize: '.77rem', display: 'block', color: 'var(--admin-text)' }}>
+                        <div key={i} className="text-xs text-ink">
                           {item.name} × {item.quantity || 1}
-                        </span>
+                        </div>
                       ))}
                       {order.items?.length > 2 && (
-                        <span style={{ fontSize: '.72rem', color: 'var(--admin-muted)' }}>
+                        <div className="admin-cell-muted">
                           +{order.items.length - 2} more
-                        </span>
+                        </div>
                       )}
                     </td>
-                    <td style={{ fontWeight: 600 }}>₹{(order.total || 0).toLocaleString('en-IN')}</td>
+                    <td className="admin-cell-num">
+                      ₹{(order.total || 0).toLocaleString('en-IN')}
+                    </td>
                     <td>
-                      <span className={`badge ${order.paymentStatus === 'paid' ? 'badge-paid' : 'badge-pending'}`}>
+                      <span
+                        className={`badge ${
+                          order.paymentStatus === 'paid' ? 'badge-paid' : 'badge-pending'
+                        }`}
+                      >
                         {order.paymentStatus || 'pending'}
                       </span>
                     </td>
@@ -103,9 +121,23 @@ const OrdersTab = () => {
           </div>
 
           <div className="pagination">
-            <span>Page {page} of {totalPages}</span>
-            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>← Prev</button>
-            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>Next →</button>
+            <span>
+              Page {page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+            >
+              Next
+            </button>
           </div>
         </>
       )}
