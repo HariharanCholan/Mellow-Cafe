@@ -42,6 +42,35 @@ h3 {
   color: var(--color-ink);
 }
 
+@keyframes cafe-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cafe-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-cafe-in {
+  animation: cafe-fade-up 320ms var(--ease-out) both;
+}
+
+.animate-cafe-bar {
+  transform-origin: left;
+  animation: cafe-bar-fill 2.3s var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,24 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import API_BASE_URL, { authFetch } from '@/config/api';
+import { useMenu } from '@/contexts/MenuContext';
 import { Plus, Trash2, X, Loader2, UtensilsCrossed, AlertTriangle } from 'lucide-react';
 
-const CATEGORIES = [
-  { id: 'hot-cold', name: 'Hot & Cold Beverages' },
-  { id: 'starters', name: 'Starters' },
-  { id: 'sandwiches', name: 'Sandwiches' },
-  { id: 'pizzas', name: 'Pizzas' },
-  { id: 'cakes', name: 'Cakes' },
-  { id: 'pies', name: 'Pies' },
-  { id: 'pastries', name: 'Pastries' },
-  { id: 'snacks', name: 'Snacks' },
-  { id: 'cakes-brownies', name: 'Cakes & Brownies' },
-  { id: 'dry-cakes', name: 'Dry Cakes' },
-  { id: 'cookies', name: 'Cookies' },
-  { id: 'doughnuts-rolls', name: 'Doughnuts & Rolls' },
-  { id: 'breads', name: 'Breads' },
-];
-
 const StockMenuTab = () => {
+  const { categories } = useMenu();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -237,7 +223,7 @@ const StockMenuTab = () => {
                   value={newItem.categoryId}
                   onChange={(e) => setNewItem({ ...newItem, categoryId: e.target.value })}
                 >
-                  {CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.id})
                     </option>

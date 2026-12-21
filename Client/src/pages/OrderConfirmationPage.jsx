@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
@@ -55,12 +54,7 @@ const OrderConfirmationPage = () => {
       </Helmet>
 
       <div className="min-h-[70vh] flex items-center justify-center bg-paper px-5 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md bg-surface border border-rule p-8 sm:p-10 text-center"
-        >
+        <div className="animate-cafe-in w-full max-w-md bg-surface border border-rule p-8 sm:p-10 text-center">
           <div className="mx-auto h-14 w-14 rounded-full bg-status-success-soft flex items-center justify-center mb-5">
             <CheckCircle2 className="h-7 w-7 text-status-success" strokeWidth={1.75} />
           </div>
@@ -90,7 +84,7 @@ const OrderConfirmationPage = () => {
               <Link to="/profile">View orders</Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
       </div>
     </>
   );

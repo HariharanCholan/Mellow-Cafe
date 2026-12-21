@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
@@ -91,26 +90,26 @@ const CartPage = () => {
       </Helmet>
 
       <div className="bg-paper">
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-8 py-7 sm:py-12">
           {/* Header */}
-          <div className="pb-8 border-b border-rule">
+          <div className="pb-6 sm:pb-8 border-b border-rule">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-6"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-4 sm:mb-6 min-h-[36px]"
             >
               <ArrowLeft className="h-4 w-4" />
               Continue browsing
             </Link>
 
             <div className="flex items-baseline justify-between gap-4">
-              <h1 className="font-display text-3xl sm:text-4xl text-ink">Your Cart</h1>
-              <p className="text-sm text-ink-muted tabular-nums">
+              <h1 className="font-display text-[30px] sm:text-4xl text-ink">Your Cart</h1>
+              <p className="text-xs sm:text-sm text-ink-muted tabular-nums">
                 {cartCount} {cartCount === 1 ? 'item' : 'items'}
               </p>
             </div>
           </div>
 
-          <div className="mt-8 grid lg:grid-cols-12 gap-10 items-start">
+          <div className="mt-6 sm:mt-8 grid lg:grid-cols-12 gap-6 sm:gap-10 items-start">
             {/* Cart Items */}
             <section className="lg:col-span-7">
               {cartItems.length === 0 ? (
@@ -129,65 +128,59 @@ const CartPage = () => {
                 </div>
               ) : (
                 <div className="bg-surface border border-rule divide-y divide-rule">
-                  <AnimatePresence initial={false}>
-                    {cartItems.map((item) => (
-                      <motion.div
-                        key={item.cartId}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.16 }}
-                        className="flex items-center justify-between gap-4 p-5"
-                      >
-                        <div className="min-w-0">
-                          <p className="font-display text-lg text-ink truncate">{item.name}</p>
-                          {item.option && (
-                            <p className="text-xs text-ink-muted mt-0.5">{item.option}</p>
-                          )}
-                          <p className="text-xs text-ink-muted mt-1 tabular-nums">
-                            ₹{item.price} each
-                          </p>
-                        </div>
+                  {cartItems.map((item) => (
+                    <div
+                      key={item.cartId}
+                      className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 p-4 sm:p-5"
+                    >
+                      <div className="min-w-0 pr-10 sm:pr-0">
+                        <p className="font-display text-lg text-ink leading-snug">{item.name}</p>
+                        {item.option && (
+                          <p className="text-xs text-ink-muted mt-0.5">{item.option}</p>
+                        )}
+                        <p className="text-xs text-ink-muted mt-1 tabular-nums">
+                          ₹{item.price} each
+                        </p>
+                      </div>
 
-                        <div className="flex items-center gap-4 shrink-0">
-                          <div className="inline-flex items-center border border-rule bg-paper">
-                            <button
-                              type="button"
-                              aria-label={`Decrease quantity of ${item.name}`}
-                              onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
-                              className="h-8 w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="w-7 text-center text-sm font-semibold text-ink tabular-nums">
-                              {item.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`Increase quantity of ${item.name}`}
-                              onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
-                              className="h-8 w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-
-                          <span className="font-display text-lg text-ink w-16 text-right tabular-nums">
-                            ₹{item.price * item.quantity}
-                          </span>
-
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <div className="inline-flex items-center border border-rule bg-paper">
                           <button
                             type="button"
-                            aria-label={`Remove ${item.name}`}
-                            onClick={() => removeFromCart(item.cartId)}
-                            className="p-1.5 text-ink-muted hover:text-status-danger transition-colors duration-150 cursor-pointer"
+                            aria-label={`Decrease quantity of ${item.name}`}
+                            onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
+                            className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-8 sm:w-7 text-center text-sm font-semibold text-ink tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase quantity of ${item.name}`}
+                            onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
+                            className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center text-ink-2 hover:text-cafe transition-colors duration-150 cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
+
+                        <span className="font-display text-lg text-ink sm:w-16 text-right tabular-nums">
+                          ₹{item.price * item.quantity}
+                        </span>
+
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => removeFromCart(item.cartId)}
+                          className="absolute top-3.5 right-3.5 sm:static p-2 sm:p-1.5 text-ink-muted hover:text-status-danger transition-colors duration-150 cursor-pointer"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </section>
@@ -233,7 +226,7 @@ const CartPage = () => {
                       id="pickup-time"
                       value={pickupTime}
                       onChange={(e) => setPickupTime(e.target.value)}
-                      className="w-full border border-rule-strong bg-paper px-3.5 py-2.5 text-sm text-ink cursor-pointer"
+                      className="w-full h-11 border border-rule-strong bg-paper px-3.5 text-base sm:text-sm text-ink cursor-pointer"
                     >
                       <option value="">Select a pickup slot</option>
                       {getPickupTimeOptions().map((t) => (

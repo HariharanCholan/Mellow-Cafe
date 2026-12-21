@@ -114,19 +114,19 @@ const LoginPage = () => {
         <title>Sign In - Mellow Café</title>
       </Helmet>
 
-      <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-5 py-12">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-4 py-8 sm:px-5 sm:py-12">
         <div className="w-full max-w-[420px]">
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="h-11 w-11 rounded-full border border-rule bg-surface flex items-center justify-center mb-3.5">
+          <div className="flex flex-col items-center text-center mb-6 sm:mb-8">
+            <div className="h-11 w-11 rounded-full border border-rule bg-surface flex items-center justify-center mb-3">
               <Coffee className="h-5 w-5 text-cafe" strokeWidth={1.75} />
             </div>
-            <h1 className="font-display text-3xl text-ink">Sign in to Mellow Café</h1>
+            <h1 className="font-display text-[28px] sm:text-3xl text-ink">Sign in to Mellow Café</h1>
             <p className="text-sm text-ink-muted mt-1.5">
               Order ahead for counter pickup and view past orders
             </p>
           </div>
 
-          <div className="bg-surface border border-rule p-7 sm:p-8">
+          <div className="bg-surface border border-rule p-5 sm:p-8">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-sm font-medium text-ink">

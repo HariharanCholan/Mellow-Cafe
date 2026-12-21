@@ -47,32 +47,32 @@ const HomePage = () => {
       </Helmet>
 
       <div className="bg-paper">
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-10 pb-6 sm:pt-14 sm:pb-10">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-8 pt-7 pb-6 sm:pt-14 sm:pb-10">
           {/* Editorial Masthead */}
-          <section className="pb-10 border-b border-rule flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <section className="pb-7 sm:pb-10 border-b border-rule flex flex-col md:flex-row md:items-end md:justify-between gap-4 sm:gap-6">
             <div className="max-w-2xl">
-              <h1 className="font-display text-4xl sm:text-5xl text-ink leading-[1.1] tracking-[-0.015em]">
+              <h1 className="font-display text-[32px] sm:text-5xl text-ink leading-[1.12] tracking-[-0.015em]">
                 What would you like to enjoy today?
               </h1>
-              <p className="mt-3.5 text-base text-ink-2 max-w-lg leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-ink-2 max-w-lg leading-relaxed">
                 Freshly brewed beverages, warm kitchen plates, and house bakes prepared for counter pickup.
               </p>
             </div>
-            <p className="text-sm text-ink-muted tabular-nums shrink-0">
+            <p className="text-xs sm:text-sm text-ink-muted tabular-nums shrink-0">
               {categories.length} menu sections
             </p>
           </section>
 
           {/* Category Editorial Grid */}
-          <section aria-label="Menu categories" className="pt-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
+          <section aria-label="Menu categories" className="pt-7 sm:pt-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-7 sm:gap-y-10">
               {categories.map((category) => (
                 <Link
                   key={category.id}
                   to={`/category/${category.id}`}
                   className="group block focus-visible:outline-offset-4"
                 >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-paper-2 border border-rule">
+                  <div className="aspect-[16/9] sm:aspect-[16/10] w-full overflow-hidden bg-paper-2 border border-rule">
                     <img
                       className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       src={

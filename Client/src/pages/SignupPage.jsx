@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Helmet } from "react-helmet";
 
 import { Button } from "../components/ui/button";
@@ -175,19 +174,19 @@ const SignupPage = () => {
         <title>Create Account - Mellow Café</title>
       </Helmet>
 
-      <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-5 py-12">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-paper px-4 py-8 sm:px-5 sm:py-12">
         <div className="w-full max-w-[440px]">
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="h-11 w-11 rounded-full border border-rule bg-surface flex items-center justify-center mb-3.5">
+          <div className="flex flex-col items-center text-center mb-6 sm:mb-8">
+            <div className="h-11 w-11 rounded-full border border-rule bg-surface flex items-center justify-center mb-3">
               <Coffee className="h-5 w-5 text-cafe" strokeWidth={1.75} />
             </div>
-            <h1 className="font-display text-3xl text-ink">Create account</h1>
+            <h1 className="font-display text-[28px] sm:text-3xl text-ink">Create account</h1>
             <p className="text-sm text-ink-muted mt-1.5">
               Join Mellow Café to order ahead and save your favourites.
             </p>
           </div>
 
-          <div className="bg-surface border border-rule p-7 sm:p-8">
+          <div className="bg-surface border border-rule p-5 sm:p-8">
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="name" className="text-sm font-medium text-ink">
@@ -230,12 +229,7 @@ const SignupPage = () => {
 
               {/* OTP Input */}
               {otpSent && !isVerified && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-1.5"
-                >
+                <div className="animate-cafe-in space-y-1.5">
                   <Label className="text-sm font-medium text-ink">
                     Verification code
                   </Label>
@@ -254,7 +248,7 @@ const SignupPage = () => {
                       Verify
                     </Button>
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {/* Verified Badge */}
