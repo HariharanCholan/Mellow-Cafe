@@ -131,13 +131,13 @@ const ProfilePage = () => {
         <title>Account - Mellow Café</title>
       </Helmet>
 
-      <div className="bg-paper py-10 sm:py-12">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 space-y-6">
+      <div className="bg-paper py-7 sm:py-12">
+        <div className="max-w-3xl mx-auto px-4 sm:px-8 space-y-5 sm:space-y-6">
           {/* Profile Header */}
-          <section className="bg-surface border border-rule p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-5 min-w-0">
-                <div className="h-16 w-16 rounded-full overflow-hidden border border-rule bg-paper-2 flex items-center justify-center shrink-0">
+          <section className="bg-surface border border-rule p-5 sm:p-8">
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden border border-rule bg-paper-2 flex items-center justify-center shrink-0">
                   {profile.picture && profile.picture !== "null" ? (
                     <img
                       src={profile.picture}
@@ -262,7 +262,7 @@ const ProfilePage = () => {
                           <button
                             type="button"
                             onClick={() => handleReorder(order.items)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cafe-ink bg-cafe hover:bg-cafe-hover px-4 py-2 rounded-full transition-colors duration-150 cursor-pointer"
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cafe-ink bg-cafe hover:bg-cafe-hover px-4 h-10 sm:h-auto sm:py-2 rounded-full transition-colors duration-150 cursor-pointer"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                             Reorder
@@ -271,7 +271,7 @@ const ProfilePage = () => {
                           <button
                             type="button"
                             onClick={() => handleIncludeAll(order.items)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cafe bg-surface hover:bg-cafe-soft px-4 py-2 rounded-full transition-colors duration-150 cursor-pointer border border-rule-strong"
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-cafe bg-surface hover:bg-cafe-soft px-4 h-10 sm:h-auto sm:py-2 rounded-full transition-colors duration-150 cursor-pointer border border-rule-strong"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             Add to cart

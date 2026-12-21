@@ -56,36 +56,36 @@ const CategoryPage = () => {
       </Helmet>
 
       <div className="bg-paper">
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-10 sm:py-12">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-8 py-7 sm:py-12">
           {/* Header */}
-          <div className="pb-8 border-b border-rule">
+          <div className="pb-6 sm:pb-8 border-b border-rule">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-6"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-cafe transition-colors duration-150 mb-4 sm:mb-6 min-h-[36px]"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to menu
             </Link>
 
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
               <div>
-                <h1 className="font-display text-3xl sm:text-4xl text-ink leading-[1.12]">
+                <h1 className="font-display text-[30px] sm:text-4xl text-ink leading-[1.12]">
                   {category.name}
                 </h1>
                 {category.description && (
-                  <p className="mt-2 text-base text-ink-2 max-w-xl">
+                  <p className="mt-2 text-sm sm:text-base text-ink-2 max-w-xl">
                     {category.description}
                   </p>
                 )}
               </div>
-              <p className="text-sm text-ink-muted tabular-nums shrink-0">
+              <p className="text-xs sm:text-sm text-ink-muted tabular-nums shrink-0">
                 {items.length} {items.length === 1 ? 'item' : 'items'}
               </p>
             </div>
           </div>
 
           {/* Printed Café Menu Ledger */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 mt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 mt-1 sm:mt-2">
             {items.map((item) => {
               const outOfStock = item.stock === 0;
               const lowStock = item.stock > 0 && item.stock < 10;
@@ -93,13 +93,13 @@ const CategoryPage = () => {
               return (
                 <div
                   key={item.id ?? item.itemId ?? item._id}
-                  className={`py-5 border-b border-rule flex items-center justify-between gap-5 ${
+                  className={`py-4 sm:py-5 border-b border-rule flex items-center justify-between gap-3 sm:gap-5 ${
                     outOfStock ? 'opacity-55' : ''
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex items-baseline gap-2.5 flex-wrap">
-                      <h2 className="font-display text-xl text-ink leading-snug">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <h2 className="font-display text-lg sm:text-xl text-ink leading-snug">
                         {item.name}
                       </h2>
                       {item.size && (
@@ -107,7 +107,7 @@ const CategoryPage = () => {
                       )}
                     </div>
 
-                    <div className="mt-1.5 flex items-center gap-3 text-xs">
+                    <div className="mt-1 flex items-center gap-3 text-xs">
                       {outOfStock ? (
                         <span className="text-status-danger font-medium">Out of stock</span>
                       ) : lowStock ? (
@@ -120,17 +120,17 @@ const CategoryPage = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
-                    <span className="font-display text-xl text-ink tabular-nums">
+                  <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <span className="font-display text-lg sm:text-xl text-ink tabular-nums">
                       ₹{item.price}
                     </span>
 
-                    {item.options ? (
+                    {item.options?.length > 0 ? (
                       <FlavorDialog item={item} onAddToCart={handleAddToCart}>
                         <Button
                           size="sm"
                           disabled={outOfStock}
-                          className="rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink text-xs font-semibold px-4 h-9 cursor-pointer disabled:opacity-45 transition-colors duration-150"
+                          className="rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink text-xs font-semibold px-4 h-10 sm:h-9 cursor-pointer disabled:opacity-45 transition-colors duration-150"
                         >
                           <Plus className="mr-1 h-3.5 w-3.5" />
                           Add
@@ -141,7 +141,7 @@ const CategoryPage = () => {
                         size="sm"
                         onClick={() => handleAddToCart(item)}
                         disabled={outOfStock}
-                        className="rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink text-xs font-semibold px-4 h-9 cursor-pointer disabled:opacity-45 transition-colors duration-150"
+                        className="rounded-full bg-cafe hover:bg-cafe-hover text-cafe-ink text-xs font-semibold px-4 h-10 sm:h-9 cursor-pointer disabled:opacity-45 transition-colors duration-150"
                       >
                         <Plus className="mr-1 h-3.5 w-3.5" />
                         Add
